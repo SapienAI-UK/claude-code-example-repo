@@ -1,13 +1,36 @@
-.status {
-  display: inline-block;
-  padding: 2px 8px;
-  border: 1px solid #ccc;
-  border-radius: 4px;
-  background: #f4f4f4;
-  white-space: nowrap;
-}
-
 .reason {
   font-size: 0.9rem;
-  color: #555;
+  color: var(--gw-ink-muted);
+}
+
+.minor {
+  --row-accent: var(--gw-status-minor);
+  --row-bg: var(--gw-row-disrupted-bg);
+}
+
+.severe {
+  --row-accent: var(--gw-status-severe);
+  --row-bg: var(--gw-row-severe-bg);
+}
+
+.suspended {
+  --row-accent: var(--gw-status-suspended);
+  --row-bg: var(--gw-row-severe-bg);
+}
+
+.disrupted > td {
+  background: var(--row-bg);
+}
+
+/* Left-edge bar so disrupted rows are spotted while scanning, not only by the badge colour. */
+.disrupted > td:first-child {
+  box-shadow: inset 4px 0 0 var(--row-accent);
+}
+
+.disrupted .lineName {
+  font-weight: 600;
+}
+
+.disrupted .reason {
+  color: var(--gw-ink);
 }

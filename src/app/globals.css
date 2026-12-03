@@ -27,6 +27,18 @@
   --gw-mode-cable-car-bg: #fbe5f2;
   --gw-mode-other: #444;
   --gw-mode-other-bg: #eee;
+  --gw-status-good: #2d6e1f;
+  --gw-status-good-bg: #e6f5e1;
+  --gw-status-closed: #6b6b6b;
+  --gw-status-closed-bg: #ededed;
+  --gw-status-minor: #8a5a00;
+  --gw-status-minor-bg: #fff4d6;
+  --gw-status-severe: #b3141f;
+  --gw-status-severe-bg: #fde8ea;
+  --gw-status-suspended: #8b0a14;
+  --gw-status-suspended-ink: #ffffff;
+  --gw-row-disrupted-bg: #fffaf0;
+  --gw-row-severe-bg: #fdf0f1;
 }
 
 * {

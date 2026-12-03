@@ -2,6 +2,8 @@
 
 import { useEffect, useState } from "react";
 import type { Snapshot } from "@/db/schema";
+import { categorise, isDisrupted } from "@/lib/tfl/severity";
+import { StatusBadge } from "./components/StatusBadge";
 import styles from "./board.module.css";
 
 const REFRESH_MS = 60 * 1000;
@@ -40,16 +42,23 @@ export function LiveBoard({ initialLines }: { initialLines: Snapshot[] }) {
           </tr>
         </thead>
         <tbody>
-          {lines.map((line) => (
-            <tr key={line.lineId}>
-              <td>{line.lineName}</td>
-              <td className="muted">{line.mode}</td>
-              <td>
-                <span className={styles.status}>{line.statusDescription}</span>
-              </td>
-              <td className={styles.reason}>{line.reason ?? "-"}</td>
-            </tr>
-          ))}
+          {lines.map((line) => {
+            const category = categorise(line.statusSeverity);
+            const disrupted = isDisrupted(line.statusSeverity);
+            return (
+              <tr
+                key={line.lineId}
+                className={disrupted ? `${styles.disrupted} ${styles[category]}` : undefined}
+              >
+                <td className={styles.lineName}>{line.lineName}</td>
+                <td className="muted">{line.mode}</td>
+                <td>
+                  <StatusBadge severity={line.statusSeverity} label={line.statusDescription} />
+                </td>
+                <td className={styles.reason}>{line.reason ?? "-"}</td>
+              </tr>
+            );
+          })}
         </tbody>
       </table>
     </>

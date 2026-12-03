@@ -1,0 +1,35 @@
+.badge {
+  display: inline-block;
+  padding: 2px 8px;
+  border: 1px solid;
+  border-radius: 4px;
+  white-space: nowrap;
+}
+
+.good {
+  color: var(--gw-status-good);
+  background: var(--gw-status-good-bg);
+}
+
+.closed {
+  color: var(--gw-status-closed);
+  background: var(--gw-status-closed-bg);
+}
+
+.minor {
+  color: var(--gw-status-minor);
+  background: var(--gw-status-minor-bg);
+}
+
+.severe {
+  color: var(--gw-status-severe);
+  background: var(--gw-status-severe-bg);
+  font-weight: 600;
+}
+
+.suspended {
+  color: var(--gw-status-suspended-ink);
+  background: var(--gw-status-suspended);
+  border-color: var(--gw-status-suspended);
+  font-weight: 600;
+}
