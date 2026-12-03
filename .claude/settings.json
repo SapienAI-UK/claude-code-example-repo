@@ -22,11 +22,18 @@
       "Bash(git commit *)",
       "Bash(git push *)",
       "Bash(gh *)",
-      "Bash(wget *)"
+      "Bash(wget *)",
+      "Edit(src/app/layout.tsx)"
     ],
     "deny": [
       "Bash(rm -rf *)",
-      "Bash(curl *)"
+      "Bash(curl *)",
+      "Read(./.env)",
+      "Read(./.env.local)",
+      "Read(./.env.*.local)",
+      "Read(./.env.development)",
+      "Read(./.env.production)",
+      "Read(./.env.test)"
     ]
   },
   "hooks": {
@@ -37,6 +44,18 @@
           {
             "type": "command",
             "command": "node \"${CLAUDE_PROJECT_DIR}/.claude/hooks/protect-env.mjs\""
+          }
+        ]
+      }
+    ],
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"${CLAUDE_PROJECT_DIR}/.claude/hooks/run-tests-on-stop.mjs\"",
+            "timeout": 180,
+            "statusMessage": "Running tests…"
           }
         ]
       }
