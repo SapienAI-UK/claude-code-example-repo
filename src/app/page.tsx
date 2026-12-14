@@ -1,3 +1,4 @@
+import { withIncidentCounts } from "@/db/queries/incidents";
 import { getLatestStatuses } from "@/db/queries/status";
 import { isDemoMode } from "@/db/queries/demo";
 import { requirePageRole } from "@/lib/auth";
@@ -7,7 +8,7 @@ export const dynamic = "force-dynamic";
 
 export default async function BoardPage() {
   await requirePageRole("viewer");
-  const lines = getLatestStatuses();
+  const lines = withIncidentCounts(getLatestStatuses(), new Date());
 
   return (
     <main>

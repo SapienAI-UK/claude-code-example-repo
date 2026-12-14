@@ -27,13 +27,13 @@ The live board has an "Incidents (30d)" column showing how many separate disrupt
 
 ## Acceptance criteria
 
-- [ ] AC1: The board has a resizable "Incidents (30d)" column showing a whole number in every row
-- [ ] AC2: A line disrupted for 5 consecutive snapshots counts 1; two separate disrupted runs count 2
-- [ ] AC3: Snapshots older than 30 days are ignored; a line with no snapshots in the window counts 0
-- [ ] AC4: The query has Vitest tests on an in-memory database covering AC2, AC3 and a run already disrupted at the window start
-- [ ] AC5: `/api/status` returns `incidents30d` on every line and still answers 401 without a session
-- [ ] AC6: Counts are formatted with the `en-GB` locale
-- [ ] AC7: In demo mode the counts use only demo rows; in live mode only live rows
+- [x] AC1: The board has a resizable "Incidents (30d)" column showing a whole number in every row
+- [x] AC2: A line disrupted for 5 consecutive snapshots counts 1; two separate disrupted runs count 2
+- [x] AC3: Snapshots older than 30 days are ignored; a line with no snapshots in the window counts 0
+- [x] AC4: The query has Vitest tests on an in-memory database covering AC2, AC3 and a run already disrupted at the window start
+- [x] AC5: `/api/status` returns `incidents30d` on every line and still answers 401 without a session
+- [x] AC6: Counts are formatted with the `en-GB` locale
+- [x] AC7: In demo mode the counts use only demo rows; in live mode only live rows
 
 ## Verification
 

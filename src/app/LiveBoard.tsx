@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import type { Snapshot } from "@/db/schema";
+import type { BoardLine } from "@/db/queries/incidents";
 import { categorise, isDisrupted } from "@/lib/tfl/severity";
 import { StatusBadge } from "./components/StatusBadge";
 import { MIN_COLUMN_WIDTH, useColumnWidths } from "./useColumnWidths";
@@ -11,8 +11,8 @@ const REFRESH_MS = 60 * 1000;
 const KEY_STEP = 10;
 const MAX_COLUMN_WIDTH = 800;
 
-const COLUMNS = ["Line", "Mode", "Status", "Details"];
-const DEFAULT_WIDTHS = [160, 140, 180, 400];
+const COLUMNS = ["Line", "Mode", "Status", "Details", "Incidents (30d)"];
+const DEFAULT_WIDTHS = [160, 140, 180, 400, 140];
 
 function ResizeHandle({
   label,
@@ -60,7 +60,7 @@ function ResizeHandle({
   );
 }
 
-export function LiveBoard({ initialLines }: { initialLines: Snapshot[] }) {
+export function LiveBoard({ initialLines }: { initialLines: BoardLine[] }) {
   const [lines, setLines] = useState(initialLines);
   const { widths, setWidth } = useColumnWidths(DEFAULT_WIDTHS);
 
@@ -117,6 +117,7 @@ export function LiveBoard({ initialLines }: { initialLines: Snapshot[] }) {
                   <StatusBadge severity={line.statusSeverity} label={line.statusDescription} />
                 </td>
                 <td className={styles.reason}>{line.reason ?? "-"}</td>
+                <td className={styles.count}>{line.incidents30d.toLocaleString("en-GB")}</td>
               </tr>
             );
           })}
