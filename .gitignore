@@ -46,6 +46,10 @@ next-env.d.ts
 /data/*
 !/data/.gitkeep
 
+# verify-spec reports and screenshots
+/verification/
+/.playwright-mcp/
+
 # claude code
 .claude/settings.local.json
 .claude/hooks/blocked.log
