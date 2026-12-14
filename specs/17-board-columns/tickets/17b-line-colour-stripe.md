@@ -1,39 +1,44 @@
 # 17b · TfL line colour stripe
 
-**Parent spec:** [specs/17-board-columns.md](../../17-board-columns.md) (C)
-**Split:** layer: UI
-**Depends on:** nothing. **Blocks:** nothing.
+**Parent spec:** [specs/17-board-columns.md](../../17-board-columns.md) (C1–C4)
+**Split:** vertical slice (UI only)
+**Depends on:** nothing. **Blocks:** 17c.
 
 ## Goal
 
-Each row on the live board carries a narrow stripe in its line's TfL colour next to the line name, so lines are quicker to spot.
+Every row on the live board shows a narrow stripe in its line's TfL colour next to the line name, clearly separate from status styling, and the status badge shows an icon, a label and a status colour.
 
 ## Context
 
-- Relevant code: `src/app/globals.css` (token block), `src/app/LiveBoard.tsx`, `src/app/board.module.css`, `src/app/components/StatusBadge.tsx`
-- Conventions: load the `brand-guidelines` skill before choosing colours (line colours are identifiers only); `.claude/rules/web-ui.md`
+- Relevant code: `src/app/globals.css` (`:root` token block), `src/app/board.module.css` (the existing `.disrupted` rows use an inset `box-shadow` on the first cell as a status-coloured left bar), `src/app/LiveBoard.tsx`, `src/app/components/StatusBadge.tsx` and `StatusBadge.module.css`
+- Brand: load the `brand-guidelines` skill first. Line colours are in `references/tokens.md` ("TfL line colours"); badge icons are in the status palette table and `references/components.md`.
+- `StatusBadge` currently shows only a label and a colour; it has no icon yet.
+- Conventions: `AGENTS.md`, `.claude/rules/web-ui.md`
 
 ## Requirements
 
-- Line colours are defined once as `--gw-line-*` tokens in `src/app/globals.css`, with a mapping from TfL line id to token. Lines without a known colour fall back to a neutral token.
-- The stripe identifies the line only and is never used for status. Status keeps its icon, label and colour via `StatusBadge`.
-- The stripe is decorative and hidden from assistive technology.
-- The existing disrupted-row highlighting keeps working alongside the stripe.
+- Add `--gw-line-<id>` tokens to the `:root` block of `globals.css` for all 19 lines in the brand table (TfL ids: `bakerloo`, `central`, `circle`, `district`, `hammersmith-city`, `jubilee`, `metropolitan`, `northern`, `piccadilly`, `victoria`, `waterloo-city`, `dlr`, `elizabeth`, `liberty`, `lioness`, `mildmay`, `suffragette`, `weaver`, `windrush`), plus `--gw-line-unknown: var(--gw-border)`.
+- One mapping from TfL line id to token (for example `lineColourVar(lineId)` in `src/app/lineColours.ts`); unknown ids return the fallback token.
+- The stripe is its own element in the Line cell, with `aria-hidden="true"`, coloured by `var(--gw-line-…)`. It does not reuse or replace the `.disrupted` status bar, which keeps working as now.
+- `StatusBadge` shows the brand icon for each status category before the label: ✓ good, ! in triangle minor, !! in triangle severe, ⊘ suspended, ☾ closed. Inline SVG with `currentColor`, `aria-hidden="true"`; no icon library.
+- Line colours are never used in status styling. No raw hex outside the `:root` token block.
 
 ## Acceptance criteria
 
-- [ ] AC1: Each row has a stripe in its line's TfL colour; a line without a known colour gets the neutral fallback
-- [ ] AC2: Line colours come from `--gw-line-*` tokens; no raw hex appears outside the token block in `globals.css`
-- [ ] AC3: Status still shows icon, label and colour via `StatusBadge`, independent of the stripe
-- [ ] AC4: The stripe has `aria-hidden="true"`
-- [ ] AC5: Disrupted rows are still highlighted alongside the stripe
+- [ ] AC1: Each row has a stripe in its line's TfL colour, taken from a `--gw-line-*` token
+- [ ] AC2: An unknown line id gets the neutral fallback token
+- [ ] AC3: No raw hex value appears outside the `:root` token block in `globals.css`
+- [ ] AC4: Disrupted rows keep their status background and status-coloured left bar alongside the stripe
+- [ ] AC5: Every status badge shows an icon, its label and its status colour; the icon is hidden from assistive technology
+- [ ] AC6: The stripe is hidden from assistive technology and the line name still identifies the row
+- [ ] AC7: Line colours appear only in the stripe, never in status styling
 
 ## Verification
 
-At most two steps. Run with `/verification specs/17-board-columns/tickets/17b-line-colour-stripe.md AC1 AC2 AC3`.
+At most two steps. Run with `/verification specs/17-board-columns/tickets/17b-line-colour-stripe.md AC1 AC4 AC2`.
 
-1. **AC1, AC3** (Playwright): sign in as admin, generate demo data on `/admin`, go to `http://localhost:3000/`; with `browser_evaluate`, read the stripe's computed colour for Victoria and for a line not in the mapping; expect Victoria's `--gw-line-*` value and the neutral token's value. One screenshot shows stripes beside status badges with their icon and label.
-2. **AC2** (command): `grep -rnE '#[0-9a-fA-F]{3,6}\b' src --include=*.css --include=*.tsx`; expect matches only inside the token block in `src/app/globals.css`.
+1. **AC1, AC4** (Playwright): sign in as viewer with demo data showing, go to `/`, choose a row with a non-good status badge; with `browser_evaluate`, expect its stripe element's computed background colour to equal the computed value of that line's `--gw-line-*` token, and its row to still have the disrupted background and left bar; the badge shows an icon and a label. Take one screenshot of the board.
+2. **AC2** (command): `npx vitest run src/app/lineColours.test.ts`; expect the "unknown line uses the neutral token" test to pass. (Every demo line has a known colour, so the fallback cannot be shown in the browser.)
 
 ## Definition of done
 
@@ -42,10 +47,10 @@ At most two steps. Run with `/verification specs/17-board-columns/tickets/17b-li
 ## Out of scope
 
 - Fetching line colours from the TfL API
-- The Incidents (30d) column (17a) and filters (17c)
-- The stripe on any page other than the live board
+- Line identifiers on `/trends`, `/incidents` or `/admin`
+- The Incidents column (17a) and filters (17c)
 
 ## Try it
 
 > Implement specs/17-board-columns/tickets/17b-line-colour-stripe.md
-> /verification specs/17-board-columns/tickets/17b-line-colour-stripe.md AC1 AC2 AC3
+> /verification specs/17-board-columns/tickets/17b-line-colour-stripe.md AC1 AC4 AC2
