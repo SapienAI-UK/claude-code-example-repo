@@ -39,6 +39,41 @@
   --gw-status-suspended-ink: #ffffff;
   --gw-row-disrupted-bg: #fffaf0;
   --gw-row-severe-bg: #fdf0f1;
+  --gw-space-1: 4px;
+  --gw-text: #222222;
+  --gw-page: #fafafa;
+  --gw-link: #333333;
+  --gw-muted: #666666;
+  --gw-error: #aa0000;
+  --gw-header-bg: #eeeeee;
+  --gw-rule: #dddddd;
+  --gw-rule-light: #e5e5e5;
+  --gw-control-border: #bbbbbb;
+  --gw-button-bg: #e4e4e4;
+  --gw-table-header-bg: #f2f2f2;
+  --gw-chart-bar: #999999;
+
+  /* TfL line colours: identify a line only, never status. Keyed by TfL line id (see src/app/lineColours.ts). */
+  --gw-line-bakerloo: #b36305;
+  --gw-line-central: #e32017;
+  --gw-line-circle: #ffd300;
+  --gw-line-district: #00782a;
+  --gw-line-hammersmith-city: #f3a9bb;
+  --gw-line-jubilee: #a0a5a9;
+  --gw-line-metropolitan: #9b0056;
+  --gw-line-northern: #000000;
+  --gw-line-piccadilly: #003688;
+  --gw-line-victoria: #0098d4;
+  --gw-line-waterloo-city: #95cdba;
+  --gw-line-dlr: #00a4a7;
+  --gw-line-elizabeth: #6950a1;
+  --gw-line-liberty: #61686b;
+  --gw-line-lioness: #ffa600;
+  --gw-line-mildmay: #006fe6;
+  --gw-line-suffragette: #18a95d;
+  --gw-line-weaver: #9b0058;
+  --gw-line-windrush: #dc241f;
+  --gw-line-unknown: var(--gw-border);
 }
 
 * {
@@ -48,8 +83,8 @@
 body {
   margin: 0;
   font-family: system-ui, sans-serif;
-  color: #222;
-  background: #fafafa;
+  color: var(--gw-text);
+  background: var(--gw-page);
   line-height: 1.5;
 }
 
@@ -74,15 +109,15 @@ h2 {
 }
 
 a {
-  color: #333;
+  color: var(--gw-link);
 }
 
 .muted {
-  color: #666;
+  color: var(--gw-muted);
 }
 
 .error {
-  color: #a00;
+  color: var(--gw-error);
   margin: 0;
 }
 
@@ -93,8 +128,8 @@ a {
   flex-wrap: wrap;
   gap: 12px;
   padding: 12px 16px;
-  background: #eee;
-  border-bottom: 1px solid #ddd;
+  background: var(--gw-header-bg);
+  border-bottom: 1px solid var(--gw-rule);
 }
 
 .site-header .brand {
@@ -164,7 +199,7 @@ a {
 
 .site-footer {
   padding: 16px;
-  border-top: 1px solid #ddd;
+  border-top: 1px solid var(--gw-rule);
   font-size: 0.85rem;
   text-align: center;
 }
@@ -187,14 +222,14 @@ select,
 button {
   font: inherit;
   padding: 6px 10px;
-  border: 1px solid #bbb;
+  border: 1px solid var(--gw-control-border);
   border-radius: 4px;
-  background: #fff;
+  background: var(--gw-surface);
 }
 
 button {
   cursor: pointer;
-  background: #e4e4e4;
+  background: var(--gw-button-bg);
 }
 
 button:disabled {
@@ -212,25 +247,25 @@ button:disabled {
 table {
   width: 100%;
   border-collapse: collapse;
-  background: #fff;
+  background: var(--gw-surface);
 }
 
 th,
 td {
   text-align: left;
   padding: 8px 10px;
-  border-bottom: 1px solid #e5e5e5;
+  border-bottom: 1px solid var(--gw-rule-light);
   vertical-align: top;
 }
 
 th {
   font-weight: 600;
-  background: #f2f2f2;
+  background: var(--gw-table-header-bg);
 }
 
 .panel {
-  background: #fff;
-  border: 1px solid #ddd;
+  background: var(--gw-surface);
+  border: 1px solid var(--gw-rule);
   border-radius: 4px;
   padding: 16px;
 }

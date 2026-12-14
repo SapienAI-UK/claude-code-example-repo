@@ -23,10 +23,10 @@ The live board shows how many separate disruption episodes each line has had in 
 
 ## Acceptance criteria
 
-- [ ] AC1: The board shows an "Incidents (30d)" column with an `en-GB` formatted count in every row
-- [ ] AC2: The count is the number of episodes: 5 consecutive disrupted snapshots count 1; two separate disrupted runs count 2; snapshots older than 30 days are ignored; a line with no snapshots shows 0
-- [ ] AC3: The incident count query has unit tests using an in-memory database covering every case in AC2
-- [ ] AC4: `/api/status` still requires a signed-in role and includes the count on each line
+- [x] AC1: The board shows an "Incidents (30d)" column with an `en-GB` formatted count in every row
+- [x] AC2: The count is the number of episodes: 5 consecutive disrupted snapshots count 1; two separate disrupted runs count 2; snapshots older than 30 days are ignored; a line with no snapshots shows 0
+- [x] AC3: The incident count query has unit tests using an in-memory database covering every case in AC2
+- [x] AC4: `/api/status` still requires a signed-in role and includes the count on each line
 - [ ] AC5: The board's first render (from the page's initial data) shows counts without waiting for a refresh
 
 ## Verification

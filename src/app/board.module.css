@@ -32,9 +32,22 @@
   outline: none;
 }
 
+/* Line identifier only; status is shown by StatusBadge and the disrupted-row bar on the cell edge. */
+.stripe {
+  display: inline-block;
+  width: var(--gw-space-1);
+  height: 1.2em;
+  margin-right: var(--gw-space-2);
+  vertical-align: text-bottom;
+}
+
 .reason {
   font-size: 0.9rem;
   color: var(--gw-ink-muted);
+}
+
+.count {
+  font-variant-numeric: tabular-nums;
 }
 
 .minor {
@@ -67,4 +80,46 @@
 
 .disrupted .reason {
   color: var(--gw-ink);
+}
+
+.filterRow > td {
+  padding-top: var(--gw-space-1);
+  padding-bottom: var(--gw-space-2);
+  background: var(--gw-table-header-bg);
+  border-bottom: 1px solid var(--gw-rule);
+}
+
+.filter input,
+.filter select {
+  width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+  font-size: var(--gw-text-sm);
+}
+
+.visuallyHidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.empty {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--gw-space-3);
+  padding: var(--gw-space-4);
+  background: var(--gw-surface);
+  border: 1px solid var(--gw-border);
+  border-radius: var(--gw-radius);
+}
+
+.empty p {
+  margin: 0;
 }

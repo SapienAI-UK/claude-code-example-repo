@@ -23,10 +23,10 @@ Each row on the live board carries a narrow stripe in its line's TfL colour next
 ## Acceptance criteria
 
 - [ ] AC1: Each row has a stripe in its line's TfL colour; a line without a known colour gets the neutral fallback
-- [ ] AC2: Line colours come from `--gw-line-*` tokens; no raw hex appears outside the token block in `globals.css`
-- [ ] AC3: Status still shows icon, label and colour via `StatusBadge`, independent of the stripe
-- [ ] AC4: The stripe has `aria-hidden="true"`
-- [ ] AC5: Disrupted rows are still highlighted alongside the stripe
+- [x] AC2: Line colours come from `--gw-line-*` tokens; no raw hex appears outside the token block in `globals.css`
+- [x] AC3: Status still shows icon, label and colour via `StatusBadge`, independent of the stripe
+- [x] AC4: The stripe has `aria-hidden="true"`
+- [x] AC5: Disrupted rows are still highlighted alongside the stripe
 
 ## Verification
 

@@ -27,14 +27,14 @@ Every column on the live board can be filtered, so users can narrow the board to
 
 ## Acceptance criteria
 
-- [ ] AC1: Filter controls are present and clicking or typing in them does not trigger a resize
-- [ ] AC2: Text filters on Line and Details narrow the rows case-insensitively
-- [ ] AC3: Mode and Status dropdowns list only values present in the data and filter correctly
-- [ ] AC4: The Incidents (30d) minimum filter hides lines below the number entered
-- [ ] AC5: Multiple filters combine with AND; the empty state appears with a working clear action
+- [x] AC1: Filter controls are present and clicking or typing in them does not trigger a resize
+- [x] AC2: Text filters on Line and Details narrow the rows case-insensitively
+- [x] AC3: Mode and Status dropdowns list only values present in the data and filter correctly
+- [x] AC4: The Incidents (30d) minimum filter hides lines below the number entered
+- [x] AC5: Multiple filters combine with AND; the empty state appears with a working clear action
 - [ ] AC6: Active filters are still applied after the 60-second refresh
 - [ ] AC7: Reloading the page clears filters while saved column widths are restored
-- [ ] AC8: Every filter control has an accessible label
+- [x] AC8: Every filter control has an accessible label
 
 ## Verification
 
