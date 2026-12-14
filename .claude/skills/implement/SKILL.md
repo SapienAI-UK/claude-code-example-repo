@@ -33,18 +33,19 @@ Every chain in this run branches from one **run branch**, and every PR goes into
   - A ticket that depends on another waits for it. Split a ticket at a dependency if the ticket itself says to.
   - **Shared files:** tickets that touch the same files run **one after the other**, not in parallel, even if neither depends on the other. The later one is built in the earlier one's worktree once the earlier one is finished. Pick the order from dependencies first, then ticket ID.
   - Everything else runs in parallel.
-- Write the plan in chat as one line per ticket (worktree, parallel or after which ticket, and why) and go straight on.
+- **Name each chain** after the tickets it holds, since its branch carries all of them and is created before the later ones join: `<first id>-<last id>-<slug>` for a chain of several tickets (e.g. `17a-17c-board-columns`; list the IDs, e.g. `17a-17b-17d-…`, if they aren't consecutive), or `<id>-<slug>` for a single ticket (e.g. `17b-line-stripe`). The slug is a few words of what the chain delivers.
+- Write the plan in chat as one line per ticket (its chain's name, parallel or after which ticket, and why) and go straight on.
 
 ## 3. One worktree per chain
 
 A chain is a ticket plus the tickets that run after it in its worktree (because of a dependency or shared files).
 
 - Base every worktree on the **run branch** (step 1b), never the default branch: it is the base for every pull request this run opens (step 7).
-  `git worktree add -b feature/<ticket-id>-<slug> .claude/worktrees/<ticket-id> <run branch>`
+  `git worktree add -b feature/<chain name> .claude/worktrees/<first ticket id> <run branch>`, with the chain name from step 2 (e.g. branch `feature/17a-17c-board-columns` in `.claude/worktrees/17a`).
   The `feature/` prefix is required: the `feature-branch-only` hook blocks pushes and PRs from any other branch.
   A worktree cut from the default branch misses earlier work (an earlier ticket, the ticket files) and causes merge conflicts later.
-  **Worktrees live inside the main checkout**, under the gitignored `.claude/worktrees/`, so the agents' edits, the screenshots and the project's permission rules all stay within the project folder. If `.claude/worktrees/<ticket-id>` already exists, add `-2`, `-3`, ... rather than reusing it.
-- **Copy the files listed in `.worktreeinclude`.** Only tracked files come across with `git worktree add`, and unlike Claude Code's own worktrees it does not read `.worktreeinclude`. So read `.worktreeinclude` from the main checkout and `cp` each listed path that exists there into the same path in the worktree (create parent folders with the copy, e.g. `cp data/gapwatch.db .claude/worktrees/<ticket-id>/data/`). Copy only what the file lists. Never read or print `.env*` contents; the `protect-env` hook blocks it. Read untracked skills from the main checkout by absolute path rather than copying them.
+  **Worktrees live inside the main checkout**, under the gitignored `.claude/worktrees/`, so the agents' edits, the screenshots and the project's permission rules all stay within the project folder. If `.claude/worktrees/<first ticket id>` or the branch already exists, add `-2`, `-3`, ... rather than reusing it.
+- **Copy the files listed in `.worktreeinclude`.** Only tracked files come across with `git worktree add`, and unlike Claude Code's own worktrees it does not read `.worktreeinclude`. So read `.worktreeinclude` from the main checkout and `cp` each listed path that exists there into the same path in the worktree (create parent folders with the copy, e.g. `cp data/gapwatch.db .claude/worktrees/<first ticket id>/data/`). Copy only what the file lists. Never read or print `.env*` contents; the `protect-env` hook blocks it. Read untracked skills from the main checkout by absolute path rather than copying them.
 - Run `npm install` (or `npm ci`) in the worktree.
 - **Check the database is there before starting any server:** `ls data/gapwatch.db` in the worktree. If it is missing, run `npm run db:migrate` there to create it, log that in `progress.md`, and say in the report that this worktree started with an empty database.
 - Give each worktree its own dev-server port (3101, 3102, ...) so parallel runs don't collide. Start servers with the `PORT` environment variable and stop only the ones you started.
