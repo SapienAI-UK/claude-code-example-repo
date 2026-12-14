@@ -1,45 +1,46 @@
-import { and, asc, gte } from "drizzle-orm";
-import { isDisrupted } from "@/lib/tfl/severity";
+import { sql } from "drizzle-orm";
+import { NON_DISRUPTED_SEVERITIES } from "@/lib/tfl/severity";
 import { getDb, type Db } from "../client";
-import { visibleRows } from "./demo";
+import { isDemoMode } from "./demo";
 import { getLatestStatuses } from "./status";
-import { statusSnapshots, type Snapshot } from "../schema";
+import type { Snapshot } from "../schema";
 
 const WINDOW_MS = 30 * 24 * 60 * 60 * 1000;
+
+// Built from the severity table, so the disruption rule stays defined in one place.
+const disruptedCase = sql.raw(
+  `CASE WHEN status_severity IN (${NON_DISRUPTED_SEVERITIES.join(", ")}) THEN 0 ELSE 1 END`,
+);
 
 /**
  * Disruption episodes per line in the 30 days before `now`. An episode is a run
  * of consecutive disrupted snapshots for one line. Lines without an episode are
  * absent from the map, so read counts with `?? 0`.
+ *
+ * Counted in SQLite: the window holds hundreds of thousands of snapshots and this
+ * runs on every board load and refresh, so only one row per line comes back.
  */
 export function getIncidentCounts30d(now: Date = new Date(), db: Db = getDb()): Map<string, number> {
   // polledAt is stored as a UTC ISO string, so string comparison orders by time.
   const since = new Date(now.getTime() - WINDOW_MS).toISOString();
 
-  const rows = db
-    .select({ lineId: statusSnapshots.lineId, statusSeverity: statusSnapshots.statusSeverity })
-    .from(statusSnapshots)
-    .where(and(visibleRows(db), gte(statusSnapshots.polledAt, since)))
-    .orderBy(asc(statusSnapshots.lineId), asc(statusSnapshots.polledAt))
-    .all();
+  // An episode starts at a disrupted snapshot whose previous in-window snapshot for
+  // the same line wasn't disrupted (or that has none).
+  const rows = db.all<{ lineId: string; episodes: number }>(sql`
+    WITH flagged AS (
+      SELECT line_id,
+             ${disruptedCase} AS disrupted,
+             LAG(${disruptedCase}, 1, 0) OVER (PARTITION BY line_id ORDER BY polled_at) AS was_disrupted
+      FROM status_snapshots
+      WHERE is_synthetic = ${isDemoMode(db) ? 1 : 0} AND polled_at >= ${since}
+    )
+    SELECT line_id AS lineId, COUNT(*) AS episodes
+    FROM flagged
+    WHERE disrupted = 1 AND was_disrupted = 0
+    GROUP BY line_id
+  `);
 
-  const counts = new Map<string, number>();
-  let currentLine: string | null = null;
-  let wasDisrupted = false;
-
-  for (const row of rows) {
-    if (row.lineId !== currentLine) {
-      currentLine = row.lineId;
-      wasDisrupted = false;
-    }
-    const disrupted = isDisrupted(row.statusSeverity);
-    if (disrupted && !wasDisrupted) {
-      counts.set(row.lineId, (counts.get(row.lineId) ?? 0) + 1);
-    }
-    wasDisrupted = disrupted;
-  }
-
-  return counts;
+  return new Map(rows.map((row) => [row.lineId, row.episodes]));
 }
 
 export type BoardLine = Snapshot & { incidents30d: number };

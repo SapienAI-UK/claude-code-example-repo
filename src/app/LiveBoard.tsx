@@ -22,6 +22,9 @@ const MAX_COLUMN_WIDTH = 800;
 const COLUMNS = ["Line", "Mode", "Status", "Details", "Incidents (30d)"];
 const DEFAULT_WIDTHS = [160, 140, 180, 400, 150];
 
+/** Id of a column's header cell, so each filter cell can name its column with `headers`. */
+const columnId = (index: number) => `board-col-${index}`;
+
 const countFormat = new Intl.NumberFormat("en-GB");
 
 function ResizeHandle({
@@ -128,10 +131,10 @@ export function FilterRow({
   const set = (key: keyof BoardFilters) => (value: string) => onChange({ ...filters, [key]: value });
   return (
     <tr className={styles.filterRow}>
-      <td>
+      <td headers={columnId(0)}>
         <FilterText label="Filter by line" value={filters.line} onChange={set("line")} />
       </td>
-      <td>
+      <td headers={columnId(1)}>
         <FilterSelect
           label="Filter by mode"
           allLabel="All modes"
@@ -140,7 +143,7 @@ export function FilterRow({
           onChange={set("mode")}
         />
       </td>
-      <td>
+      <td headers={columnId(2)}>
         <FilterSelect
           label="Filter by status"
           allLabel="All statuses"
@@ -149,10 +152,10 @@ export function FilterRow({
           onChange={set("status")}
         />
       </td>
-      <td>
+      <td headers={columnId(3)}>
         <FilterText label="Filter by details" value={filters.details} onChange={set("details")} />
       </td>
-      <td>
+      <td headers={columnId(4)}>
         <label className={styles.filter}>
           <span className={styles.visuallyHidden}>Minimum incidents in the last 30 days</span>
           <input
@@ -223,7 +226,7 @@ export function LiveBoard({ initialLines }: { initialLines: BoardLine[] }) {
           <thead>
             <tr>
               {COLUMNS.map((name, i) => (
-                <th key={name} scope="col" className={styles.headerCell}>
+                <th key={name} id={columnId(i)} scope="col" className={styles.headerCell}>
                   {name}
                   <ResizeHandle label={name} width={widths[i]} onResize={(w) => setWidth(i, w)} />
                 </th>

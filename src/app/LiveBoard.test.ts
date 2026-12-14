@@ -89,6 +89,13 @@ describe("LiveBoard filters", () => {
     expect(filterRow.match(/<label/g)).toHaveLength(5);
   });
 
+  it("links each filter cell to its column header", () => {
+    const headerIds = [...titleRow.matchAll(/<th[^>]* id="([^"]+)"/g)].map((m) => m[1]);
+    const filterHeaders = [...filterRow.matchAll(/<td[^>]* headers="([^"]+)"/g)].map((m) => m[1]);
+    expect(headerIds).toHaveLength(5);
+    expect(filterHeaders).toEqual(headerIds);
+  });
+
   it("gives every filter control a label that wraps it", () => {
     for (const label of [
       "Filter by line",
