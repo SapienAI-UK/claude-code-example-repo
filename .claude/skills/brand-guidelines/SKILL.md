@@ -1,7 +1,6 @@
 ---
 name: brand-guidelines
-description: Gapwatch slide template. Use only when building a presentation or pitch deck about Gapwatch. Not for websites, app UI, code or user-facing copy.
-disable-model-invocation: true
+description: Gapwatch brand guidelines (colours, type, spacing tokens, status badges, line identifiers, components and voice). Use when answering any question about Gapwatch branding or styling, and when building or changing anything user-facing (pages, components, CSS, charts, copy, slides or decks).
 ---
 
 # Gapwatch brand guidelines

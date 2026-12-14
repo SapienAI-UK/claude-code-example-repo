@@ -1,6 +1,7 @@
 import { getDb, type Db } from "@/db/client";
 import { insertSnapshots } from "@/db/queries/status";
 import { isDemoMode } from "@/db/queries/demo";
+import { detectLinks, LIVE_LOOKBACK_MS } from "@/db/queries/links";
 import { fetchLineStatuses } from "./tfl/client";
 
 export const POLL_INTERVAL_MS = 2 * 60 * 1000;
@@ -10,7 +11,8 @@ declare global {
 }
 
 /**
- * Fetches current line statuses from TfL and stores one row per line.
+ * Fetches current line statuses from TfL, stores one row per line, then
+ * looks for disruptions on different lines that probably share a cause.
  * Stores nothing while demo data exists: this is the one place every poll
  * (timer and manual) goes through, so no real row can mix into the demo history.
  */
@@ -18,11 +20,14 @@ export async function pollOnce(db: Db = getDb()): Promise<number> {
   if (isDemoMode(db)) return 0;
 
   const statuses = await fetchLineStatuses();
-  const polledAt = new Date().toISOString();
-  return insertSnapshots(
+  const now = new Date();
+  const polledAt = now.toISOString();
+  const stored = insertSnapshots(
     statuses.map((status) => ({ ...status, polledAt })),
     db,
   );
+  detectLinks({ synthetic: false, since: new Date(now.getTime() - LIVE_LOOKBACK_MS) }, db);
+  return stored;
 }
 
 /**

@@ -1,6 +1,6 @@
 import { eq } from "drizzle-orm";
 import { getDb, type Db } from "../client";
-import { appSettings, statusSnapshots, type NewSnapshot } from "../schema";
+import { appSettings, disruptionLinks, statusSnapshots, type NewSnapshot } from "../schema";
 
 // 8 bound columns per row; SQLite allows at most 32,766 variables per statement.
 const INSERT_CHUNK = 1000;
@@ -50,26 +50,28 @@ export function visibleRows(db: Db) {
   return eq(statusSnapshots.isSynthetic, isDemoMode(db));
 }
 
-/** Removes generated rows only (real polled rows are left alone) and returns to live data. */
+/** Removes generated rows and the links found in them (real ones are left alone) and returns to live data. */
 export function deleteSyntheticRows(db: Db = getDb()): number {
   return db.transaction((tx) => {
     const deleted = tx
       .delete(statusSnapshots)
       .where(eq(statusSnapshots.isSynthetic, true))
       .run().changes;
+    tx.delete(disruptionLinks).where(eq(disruptionLinks.isSynthetic, true)).run();
     setDemoActive(false, tx as unknown as Db);
     return deleted;
   });
 }
 
 /**
- * Swaps all generated rows for `rows` and switches demo mode on, in one transaction, so a failure
+ * Swaps all generated rows for `rows` (dropping links found in the old ones) and switches demo mode on, in one transaction, so a failure
  * leaves the previous demo data intact. `rows` is consumed lazily because a
  * 90-day history is around a million rows.
  */
 export function replaceSyntheticRows(rows: Iterable<NewSnapshot>, db: Db = getDb()): number {
   return db.transaction((tx) => {
     tx.delete(statusSnapshots).where(eq(statusSnapshots.isSynthetic, true)).run();
+    tx.delete(disruptionLinks).where(eq(disruptionLinks.isSynthetic, true)).run();
 
     let inserted = 0;
     let chunk: NewSnapshot[] = [];

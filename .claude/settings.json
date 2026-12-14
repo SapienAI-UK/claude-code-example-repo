@@ -40,6 +40,31 @@
           }
         ]
       }
+    ],
+    "PostToolUse": [
+      {
+        "matcher": "Edit|Write|MultiEdit",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "f=$(jq -r '.tool_input.file_path // .tool_response.filePath // empty'); case \"$f\" in *.ts|*.tsx|*.js|*.jsx|*.mjs|*.cjs) cd \"$CLAUDE_PROJECT_DIR\" && npm run lint --silent -- \"$f\" >&2 || exit 2;; esac",
+            "timeout": 60,
+            "statusMessage": "Linting edited file..."
+          }
+        ]
+      }
+    ],
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "[ \"$(jq -r '.stop_hook_active // false')\" = true ] && exit 0; cd \"$CLAUDE_PROJECT_DIR\" || exit 1; out=$(npm test 2>&1) || { echo 'npm test failed. Fix the failing tests before finishing:' >&2; printf '%s\\n' \"$out\" | tail -n 80 >&2; exit 2; }",
+            "timeout": 300,
+            "statusMessage": "Running tests..."
+          }
+        ]
+      }
     ]
   }
 }

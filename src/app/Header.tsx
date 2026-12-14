@@ -16,6 +16,7 @@ export async function Header() {
         <nav>
           <Link href="/">Live board</Link>
           <Link href="/trends">Trends</Link>
+          <Link href="/incidents">Incidents</Link>
           {hasRole(session, "admin") && <Link href="/admin">Admin</Link>}
           {hasRole(session, "admin") && hasSyntheticRows() && <DemoToggle active={isDemoMode()} />}
           <span className="muted">

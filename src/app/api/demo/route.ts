@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { deleteSyntheticRows, isDemoMode, replaceSyntheticRows, setDemoMode } from "@/db/queries/demo";
+import { detectLinks, HISTORY_MS } from "@/db/queries/links";
 import { requireRole } from "@/lib/auth";
 import { DEFAULT_SEED, generateSnapshots } from "@/lib/demo/generate";
 import { fetchLineStatuses } from "@/lib/tfl/client";
@@ -8,7 +9,7 @@ import { fetchLineStatuses } from "@/lib/tfl/client";
 const MAX_LINES = 100;
 const MAX_SEED_LENGTH = 64;
 
-/** Generates 90 days of demo history, replacing any existing demo rows. */
+/** Generates 90 days of demo history, replacing any existing demo rows, and suggests links within the last 7 days of it. */
 export async function POST(request: Request) {
   const auth = await requireRole("admin");
   if (!auth.ok) return auth.response;
@@ -46,7 +47,9 @@ export async function POST(request: Request) {
     );
   }
 
-  const rows = replaceSyntheticRows(generateSnapshots({ lines, seed }));
+  const now = new Date();
+  const rows = replaceSyntheticRows(generateSnapshots({ lines, seed, now }));
+  detectLinks({ synthetic: true, since: new Date(now.getTime() - HISTORY_MS) });
   return NextResponse.json({ rows, seed });
 }
 

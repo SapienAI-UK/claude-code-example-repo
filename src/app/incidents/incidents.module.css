@@ -1,0 +1,93 @@
+.list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gw-space-4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.card {
+  background: var(--gw-surface);
+  border: 1px solid var(--gw-border);
+  border-radius: var(--gw-radius);
+  padding: var(--gw-space-4);
+}
+
+.cardHeader {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: var(--gw-space-2);
+  margin-bottom: var(--gw-space-2);
+}
+
+.cardTitle {
+  margin: 0;
+  font-size: var(--gw-text-base);
+}
+
+.when {
+  margin: 0 0 var(--gw-space-3);
+  color: var(--gw-ink-muted);
+  font-size: var(--gw-text-sm);
+}
+
+/* Tags are text plus an outline; they are not statuses, so no status colours. */
+.tag {
+  display: inline-block;
+  padding: 0 var(--gw-space-2);
+  border: 1px solid var(--gw-ink);
+  border-radius: var(--gw-radius);
+  color: var(--gw-ink);
+  font-size: var(--gw-text-sm);
+  font-weight: 600;
+}
+
+.demoTag {
+  composes: tag;
+  border-color: var(--gw-mode-overground);
+  background: var(--gw-mode-overground-bg);
+}
+
+.evidence + .evidence {
+  margin-top: var(--gw-space-4);
+}
+
+.evidenceSummary {
+  margin: 0 0 var(--gw-space-2);
+}
+
+.lineName {
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.time {
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.reason {
+  font-size: var(--gw-text-sm);
+  color: var(--gw-ink-muted);
+}
+
+.actions {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--gw-space-2);
+  margin-top: var(--gw-space-3);
+}
+
+.buttons {
+  display: flex;
+  gap: var(--gw-space-2);
+}
+
+.decided {
+  margin: var(--gw-space-2) 0 0;
+  color: var(--gw-ink-muted);
+  font-size: var(--gw-text-sm);
+}
