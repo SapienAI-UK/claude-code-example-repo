@@ -3,6 +3,7 @@ name: review-pr
 description: Review a Gapwatch pull request (or branch) against the project's rules and report findings. Usage: /review-pr [PR number | branch] [--post]
 disable-model-invocation: true
 argument-hint: "[PR number | branch] [--post]"
+allowed-tools: Bash(gh api *) Bash(git fetch *) Bash(git show *) Bash(git diff *) Bash(git log *) Bash(git ls-tree *) Bash(git rev-parse *)
 ---
 
 # Review a Gapwatch PR
