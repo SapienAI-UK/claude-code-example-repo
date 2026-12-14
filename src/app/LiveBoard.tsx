@@ -1,15 +1,68 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { Snapshot } from "@/db/schema";
 import { categorise, isDisrupted } from "@/lib/tfl/severity";
 import { StatusBadge } from "./components/StatusBadge";
+import { MIN_COLUMN_WIDTH, useColumnWidths } from "./useColumnWidths";
 import styles from "./board.module.css";
 
 const REFRESH_MS = 60 * 1000;
+const KEY_STEP = 10;
+const MAX_COLUMN_WIDTH = 800;
+
+const COLUMNS = ["Line", "Mode", "Status", "Details"];
+const DEFAULT_WIDTHS = [160, 140, 180, 400];
+
+function ResizeHandle({
+  label,
+  width,
+  onResize,
+}: {
+  label: string;
+  width: number;
+  onResize: (width: number) => void;
+}) {
+  const drag = useRef<{ startX: number; startWidth: number } | null>(null);
+
+  return (
+    <div
+      role="separator"
+      aria-orientation="vertical"
+      aria-label={`Resize ${label} column`}
+      aria-valuenow={width}
+      aria-valuemin={MIN_COLUMN_WIDTH}
+      aria-valuemax={MAX_COLUMN_WIDTH}
+      tabIndex={0}
+      className={styles.handle}
+      onPointerDown={(e) => {
+        e.currentTarget.setPointerCapture(e.pointerId);
+        drag.current = { startX: e.clientX, startWidth: width };
+      }}
+      onPointerMove={(e) => {
+        if (!drag.current) return;
+        const next = drag.current.startWidth + e.clientX - drag.current.startX;
+        onResize(Math.min(MAX_COLUMN_WIDTH, next));
+      }}
+      onPointerUp={() => {
+        drag.current = null;
+      }}
+      onPointerCancel={() => {
+        drag.current = null;
+      }}
+      onKeyDown={(e) => {
+        if (e.key === "ArrowLeft") onResize(width - KEY_STEP);
+        else if (e.key === "ArrowRight") onResize(Math.min(MAX_COLUMN_WIDTH, width + KEY_STEP));
+        else return;
+        e.preventDefault();
+      }}
+    />
+  );
+}
 
 export function LiveBoard({ initialLines }: { initialLines: Snapshot[] }) {
   const [lines, setLines] = useState(initialLines);
+  const { widths, setWidth } = useColumnWidths(DEFAULT_WIDTHS);
 
   useEffect(() => {
     const id = setInterval(async () => {
@@ -32,13 +85,21 @@ export function LiveBoard({ initialLines }: { initialLines: Snapshot[] }) {
       <p className="muted">
         Last updated {new Date(lines[0].polledAt).toLocaleTimeString("en-GB")}
       </p>
-      <table>
+      <div className={styles.scroll}>
+      <table className={styles.table} style={{ width: widths.reduce((a, b) => a + b, 0) }}>
+        <colgroup>
+          {widths.map((width, i) => (
+            <col key={COLUMNS[i]} style={{ width }} />
+          ))}
+        </colgroup>
         <thead>
           <tr>
-            <th>Line</th>
-            <th>Mode</th>
-            <th>Status</th>
-            <th>Details</th>
+            {COLUMNS.map((name, i) => (
+              <th key={name} className={styles.headerCell}>
+                {name}
+                <ResizeHandle label={name} width={widths[i]} onResize={(w) => setWidth(i, w)} />
+              </th>
+            ))}
           </tr>
         </thead>
         <tbody>
@@ -61,6 +122,7 @@ export function LiveBoard({ initialLines }: { initialLines: Snapshot[] }) {
           })}
         </tbody>
       </table>
+      </div>
     </>
   );
 }

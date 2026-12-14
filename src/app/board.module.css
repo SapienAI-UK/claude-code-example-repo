@@ -1,3 +1,37 @@
+.scroll {
+  overflow-x: auto;
+}
+
+/* Fixed layout so the <col> widths set by the resize handles are what the browser uses. */
+.table {
+  table-layout: fixed;
+}
+
+.table td {
+  overflow-wrap: anywhere;
+}
+
+.headerCell {
+  position: relative;
+}
+
+.handle {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  width: 8px;
+  cursor: col-resize;
+  touch-action: none;
+  border-right: 2px solid var(--gw-border);
+}
+
+.handle:hover,
+.handle:focus-visible {
+  border-right-color: var(--gw-ink);
+  outline: none;
+}
+
 .reason {
   font-size: 0.9rem;
   color: var(--gw-ink-muted);
