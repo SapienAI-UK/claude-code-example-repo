@@ -12,6 +12,8 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
+    // Git worktrees made by the implement skill: each is linted in its own checkout.
+    ".claude/worktrees/**",
   ]),
 ]);
 

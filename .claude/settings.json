@@ -12,21 +12,32 @@
       "Bash(npm run db:migrate *)",
       "Bash(git status *)",
       "Bash(git diff *)",
-      "Bash(git log *)"
+      "Bash(git log *)",
+      "Bash(git commit *)",
+      "Bash(git -C * commit *)",
+      "Bash(git push *)",
+      "Bash(git -C * push *)",
+      "Bash(gh pr create *)",
+      "Bash(gh pr view *)",
+      "Bash(gh pr checks *)",
+      "Bash(gh pr comment *)",
+      "Bash(gh api repos/SapienAI-UK/claude-code-example-repo/pulls/*/comments/*/replies *)"
     ],
     "ask": [
       "Bash(npm install)",
       "Bash(npm install *)",
       "Bash(npm ci)",
       "Bash(npm ci *)",
-      "Bash(git commit *)",
-      "Bash(git push *)",
-      "Bash(gh *)",
       "Bash(wget *)"
     ],
     "deny": [
       "Bash(rm -rf *)",
-      "Bash(curl *)"
+      "Bash(curl *)",
+      "Bash(git push --force *)",
+      "Bash(git push -f *)",
+      "Bash(git -C * push --force *)",
+      "Bash(git -C * push -f *)",
+      "Bash(gh pr merge *)"
     ]
   },
   "hooks": {
@@ -37,6 +48,15 @@
           {
             "type": "command",
             "command": "node \"${CLAUDE_PROJECT_DIR}/.claude/hooks/protect-env.mjs\""
+          }
+        ]
+      },
+      {
+        "matcher": "Bash",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"${CLAUDE_PROJECT_DIR}/.claude/hooks/feature-branch-only.mjs\""
           }
         ]
       }

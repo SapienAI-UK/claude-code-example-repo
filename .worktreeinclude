@@ -1,0 +1,3 @@
+# Gitignored files Claude Code copies into new worktrees.
+# .env.local is tracked in this repo, so it comes across without being listed.
+data/gapwatch.db
