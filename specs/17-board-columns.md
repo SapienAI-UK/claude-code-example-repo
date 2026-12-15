@@ -48,6 +48,7 @@ Pointers only, not answers:
 - The count is computed on the server from stored snapshots (a query in `src/db/queries/`) and returned with the rows from `/api/status` and the page's initial data. The API route keeps its `requireRole()` call.
 - Lines with no snapshots in the window show `0`. Numbers are formatted with the `en-GB` locale. The window uses UTC timestamps as stored.
 - The count is sortable-ready but sorting is not required.
+- The count query can be slow on a long history (about a second on 90 days of demo data), and it would otherwise run on every page load and every 60-second refresh. Caching is encouraged: keep the counts in server memory keyed by data source (demo or live) and the newest snapshot (its row id, which every poll and every demo regeneration raises; looking up `MAX(polled_at)` is itself slow on demo data), and reuse them until a newer poll arrives. Counts only change when a poll lands, so the query then runs at most once per poll and the board never shows stale counts. No new table or scheduled job.
 
 ## Acceptance criteria
 
