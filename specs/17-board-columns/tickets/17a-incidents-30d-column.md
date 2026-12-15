@@ -2,39 +2,48 @@
 
 **Parent spec:** [specs/17-board-columns.md](../../17-board-columns.md) (D)
 **Split:** vertical slice
-**Depends on:** nothing. **Blocks:** 17c.
+**Depends on:** nothing. **Blocks:** 17b.
 
 ## Goal
 
-The live board shows how many separate disruption episodes each line has had in the last 30 days.
+The live board has an "Incidents (30d)" column showing, for each line, how many separate disruption episodes it had in the last 30 days, counted on the server.
 
 ## Context
 
-- Relevant code: `src/db/schema.ts` (`statusSnapshots`), `src/db/queries/status.ts` (`getLatestStatuses`), `src/lib/tfl/severity.ts` (`isDisrupted`), `src/app/api/status/route.ts`, `src/app/page.tsx`, `src/app/LiveBoard.tsx`
-- Conventions: `AGENTS.md`, `src/db/AGENTS.md`, `docs/database.md`; delegate the query tests to the `test-engineer` agent
+- Relevant code: `src/db/queries/status.ts`, `src/db/queries/trends.ts` (counts disruption in SQL with `NON_DISRUPTED_SEVERITIES`), `src/db/queries/demo.ts` (`visibleRows`), `src/lib/tfl/severity.ts` (`isDisrupted`), `src/app/api/status/route.ts`, `src/app/page.tsx`, `src/app/LiveBoard.tsx`, `src/app/useColumnWidths.ts`
+- Conventions: `AGENTS.md`, `src/db/AGENTS.md`, `docs/database.md` (testing with an in-memory database), `.claude/rules/web-ui.md`
 
 ## Requirements
 
-- A new query in `src/db/queries/` counts episodes per line from stored snapshots over a 30-day window, using UTC timestamps as stored. An episode is a run of consecutive snapshots where `isDisrupted` is true; a new one starts when the previous snapshot was not disrupted.
-- The query takes the optional `db` argument like the other queries, and filters live and demo (synthetic) data the same way `getLatestStatuses` does.
-- `/api/status` and the page's initial data return the count with each row. The route keeps `requireRole("viewer")`; the page keeps `requirePageRole("viewer")`.
-- A new "Incidents (30d)" column on the live board, numbers formatted with the `en-GB` locale, with its own resize handle and default width.
-- No schema change. The count is sortable-ready, but sorting is not required.
+- A new query in `src/db/queries/` takes an optional `db` and `now` and returns the episode count per line for the 30 days before `now`:
+  - It counts only the rows the app is showing (`visibleRows`), so demo mode counts demo rows.
+  - An episode is a run of consecutive snapshots where `isDisrupted` is true. A new episode starts when the line was not disrupted in the previous snapshot inside the window.
+  - If a line's first snapshot in the window is disrupted, that starts an episode.
+  - The window compares the stored UTC `polled_at` strings.
+- Count episodes in SQL (for example with `LAG` over each line's snapshots), not by loading every row into JavaScript: 30 days of demo data is about 400,000 rows.
+- `/api/status` returns each line with its count and still calls `requireRole("viewer")` before doing any work. The page's initial data carries the same field; the page still calls `requirePageRole("viewer")`.
+- The column shows the count formatted with the `en-GB` locale. A line with no snapshots in the window shows `0`.
+- The new column gets a resize handle and a default width like the other columns. (Saved widths for four columns no longer match and fall back to the defaults; that is expected.)
+- No schema change, so no migration.
 
 ## Acceptance criteria
 
-- [ ] AC1: The board shows an "Incidents (30d)" column with an `en-GB` formatted count in every row
-- [ ] AC2: The count is the number of episodes: 5 consecutive disrupted snapshots count 1; two separate disrupted runs count 2; snapshots older than 30 days are ignored; a line with no snapshots shows 0
-- [ ] AC3: The incident count query has unit tests using an in-memory database covering every case in AC2
-- [ ] AC4: `/api/status` still requires a signed-in role and includes the count on each line
-- [ ] AC5: The board's first render (from the page's initial data) shows counts without waiting for a refresh
+- [ ] AC1: The board shows an "Incidents (30d)" column with a whole number in every row.
+- [ ] AC2: A line disrupted for 5 consecutive snapshots counts 1; two separate disrupted runs count 2; snapshots older than 30 days are ignored; a line with no snapshots in the window counts 0.
+- [ ] AC3: The query has Vitest tests using an in-memory database covering every case in AC2, plus demo rows being counted only in demo mode.
+- [ ] AC4: `/api/status` still answers 401 without a session, and with a viewer session every line in its response includes the incident count.
+- [ ] AC5: The count stays correct after the 60-second refresh (the refresh reads it from `/api/status`).
+- [ ] AC6: Counts are formatted with the `en-GB` locale.
+- [ ] AC7: The new column can be resized by dragging and with the keyboard, and does not go below the minimum width.
 
 ## Verification
 
-At most two steps. Run with `/verification specs/17-board-columns/tickets/17a-incidents-30d-column.md AC1 AC2 AC3`.
+At most two steps. Run with `/verification specs/17-board-columns/tickets/17a-incidents-30d-column.md AC1 AC4`.
 
-1. **AC1** (Playwright): sign in as admin, generate demo data on `/admin`, go to `http://localhost:3000/`; expect an "Incidents (30d)" header, a number in every row, and at least one disrupted line with a count of 1 or more.
-2. **AC2, AC3** (command): `npm test -- incidents`; expect the four episode cases (consecutive run, two runs, older than 30 days, no snapshots) to pass.
+1. **AC1** (Playwright): sign in as admin, load demo data from `/admin`, go to `/`; expect an "Incidents (30d)" column header and a number in that column on every row.
+2. **AC4** (Playwright): signed out, go to `/api/status`; expect 401. Sign in as viewer, go to `/api/status`; expect every entry in `lines` to carry the incident count as a number.
+
+AC2 and AC3 are checked by the new query tests in `npm test`: the demo data cannot produce a line with no snapshots.
 
 ## Definition of done
 
@@ -42,12 +51,11 @@ At most two steps. Run with `/verification specs/17-board-columns/tickets/17a-in
 
 ## Out of scope
 
-- Sorting columns
-- Filters, including the Incidents minimum filter (17c)
+- Sorting the column
+- The Incidents (30d) filter (17c)
 - The line colour stripe (17b)
-- Any change to the snapshot schema or the polling interval
 
 ## Try it
 
 > Implement specs/17-board-columns/tickets/17a-incidents-30d-column.md
-> /verification specs/17-board-columns/tickets/17a-incidents-30d-column.md AC1 AC2 AC3
+> /verification specs/17-board-columns/tickets/17a-incidents-30d-column.md AC1 AC4

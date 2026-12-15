@@ -1,47 +1,49 @@
 # 17c · Filterable columns
 
 **Parent spec:** [specs/17-board-columns.md](../../17-board-columns.md) (B)
-**Split:** layer: UI
-**Depends on:** 17a (the Incidents (30d) column). **Blocks:** nothing.
+**Split:** vertical slice
+**Depends on:** 17b (spec part A, resizable columns, is already built in `7848d5c`). **Blocks:** nothing.
 
 ## Goal
 
-Every column on the live board can be filtered, so users can narrow the board to the lines they care about.
+Each live board column has a labelled filter; filters combine with AND, run on the lines already loaded, and survive the 60-second auto-refresh.
 
 ## Context
 
-- Relevant code: `src/app/LiveBoard.tsx` (including `ResizeHandle`), `src/app/useColumnWidths.ts`, `src/app/board.module.css`
-- Conventions: `.claude/rules/web-ui.md`
-- Resizable columns (spec requirement A) are already built; filters must sit alongside them without interfering.
+- Relevant code: `src/app/LiveBoard.tsx`, `src/app/board.module.css`, `src/app/useColumnWidths.ts`
+- Conventions: `.claude/rules/web-ui.md` (every form control has a label), the `brand-guidelines` skill (empty states)
 
 ## Requirements
 
-- Each column has a filter control in the header area, placed so it does not interfere with the resize handle:
-  - Line and Details: text input, case-insensitive "contains"
-  - Mode and Status: dropdown built from the values present in the loaded rows
-  - Incidents (30d): minimum-number input
-- Filters combine with AND, run client-side on the already-loaded lines, and survive the 60-second auto-refresh.
-- Filters are not persisted: a reload clears them (column widths are still restored).
-- Every filter control has a label (visually hidden is fine).
-- When nothing matches, show "No lines match these filters" and a way to clear them.
+- Filter controls sit in the header area and do not overlap the resize handle; clicking or typing in a filter never starts a resize.
+- Line and Details: text input, case-insensitive "contains".
+- Mode and Status: dropdown built from the values present in the loaded lines, plus an "All" option.
+- Incidents (30d): minimum-number input.
+- Filters combine with AND, run client-side, and stay applied when the 60-second refresh replaces the rows.
+- Filters are not persisted: a reload clears them. Column widths stay persisted.
+- Every control has a label (visually hidden is fine).
+- When nothing matches, show "No lines match these filters" and a button that clears all filters.
 
 ## Acceptance criteria
 
-- [ ] AC1: Filter controls are present and clicking or typing in them does not trigger a resize
-- [ ] AC2: Text filters on Line and Details narrow the rows case-insensitively
-- [ ] AC3: Mode and Status dropdowns list only values present in the data and filter correctly
-- [ ] AC4: The Incidents (30d) minimum filter hides lines below the number entered
-- [ ] AC5: Multiple filters combine with AND; the empty state appears with a working clear action
-- [ ] AC6: Active filters are still applied after the 60-second refresh
-- [ ] AC7: Reloading the page clears filters while saved column widths are restored
-- [ ] AC8: Every filter control has an accessible label
+- [ ] AC1: Text filters on Line and Details narrow the rows case-insensitively.
+- [ ] AC2: Mode and Status dropdowns list only values present in the data and filter correctly.
+- [ ] AC3: The Incidents (30d) minimum filter hides lines below the number entered.
+- [ ] AC4: Multiple filters combine with AND.
+- [ ] AC5: When nothing matches, the empty-state message appears and its clear button brings all rows back.
+- [ ] AC6: Clicking or typing in a filter control does not change any column's width.
+- [ ] AC7: After a reload, saved widths are restored and every filter is empty.
+- [ ] AC8: Active filters are still applied after the 60-second refresh.
+- [ ] AC9: Every filter control has an accessible label.
 
 ## Verification
 
-At most two steps. Run with `/verification specs/17-board-columns/tickets/17c-filterable-columns.md AC1 AC2 AC5`.
+At most two steps. Run with `/verification specs/17-board-columns/tickets/17c-filterable-columns.md AC1 AC6 AC7`.
 
-1. **AC1, AC2** (Playwright): sign in as viewer, go to `http://localhost:3000/`, snapshot to record the Line column's width; click the Line filter and type `VICT`; expect only the Victoria row and the Line column width unchanged.
-2. **AC5** (Playwright): choose Mode `dlr` and type `zzz` in the Line filter; expect "No lines match these filters"; click the clear action; expect every line back and all filters empty.
+1. **AC1 + AC6** (Playwright): sign in as viewer, go to `/`, note the column widths, type `CENTRAL` in the Line filter; expect only lines whose name contains "central" (any case) and the same column widths as before.
+2. **AC7** (Playwright): resize the Line column with the keyboard, type into a filter, reload; expect the Line column at its new width and every filter empty.
+
+AC8 is best covered by a Vitest test of the filter logic applied to replaced rows, since waiting 60 seconds in Playwright is slow; it gets no verification step.
 
 ## Definition of done
 
@@ -49,12 +51,11 @@ At most two steps. Run with `/verification specs/17-board-columns/tickets/17c-fi
 
 ## Out of scope
 
-- Sorting columns
 - Persisting filters
-- Filtering on `/trends`, `/incidents` or `/admin`
-- The Incidents (30d) query and column itself (17a) and the line stripe (17b)
+- Sorting columns
+- Filters on `/trends`, `/incidents` or `/admin`
 
 ## Try it
 
 > Implement specs/17-board-columns/tickets/17c-filterable-columns.md
-> /verification specs/17-board-columns/tickets/17c-filterable-columns.md AC1 AC2 AC5
+> /verification specs/17-board-columns/tickets/17c-filterable-columns.md AC1 AC6 AC7
