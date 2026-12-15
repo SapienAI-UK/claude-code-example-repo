@@ -24,17 +24,17 @@ The live board has an "Incidents (30d)" column showing each line's count of disr
 
 ## Acceptance criteria
 
-- [ ] AC1: The board shows an "Incidents (30d)" column, and every row shows a whole number formatted with the en-GB locale
-- [ ] AC2: A line disrupted for 5 consecutive snapshots counts 1
-- [ ] AC3: Two disrupted runs separated by a non-disrupted snapshot count 2
-- [ ] AC4: Snapshots older than 30 days are ignored
-- [ ] AC5: A line with no snapshots in the window shows 0
-- [ ] AC6: Only rows from the current data source are counted (demo rows don't affect live counts, and the reverse)
-- [ ] AC7: Unit tests using an in-memory database (`src/db/queries/incidents.test.ts`) cover AC2–AC6 and the cache: a repeat call with no new snapshot reuses the counts without re-running the count query, and a new snapshot or a data-source switch gives fresh counts
-- [ ] AC8: `/api/status` still returns 401 when signed out, and each line in its response includes `incidents30d`
-- [ ] AC9: The first page render already shows the counts, without waiting for the 60-second refresh
+- [x] AC1: The board shows an "Incidents (30d)" column, and every row shows a whole number formatted with the en-GB locale
+- [x] AC2: A line disrupted for 5 consecutive snapshots counts 1
+- [x] AC3: Two disrupted runs separated by a non-disrupted snapshot count 2
+- [x] AC4: Snapshots older than 30 days are ignored
+- [x] AC5: A line with no snapshots in the window shows 0
+- [x] AC6: Only rows from the current data source are counted (demo rows don't affect live counts, and the reverse)
+- [x] AC7: Unit tests using an in-memory database (`src/db/queries/incidents.test.ts`) cover AC2–AC6 and the cache: a repeat call with no new snapshot reuses the counts without re-running the count query, and a new snapshot or a data-source switch gives fresh counts
+- [x] AC8: `/api/status` still returns 401 when signed out, and each line in its response includes `incidents30d`
+- [x] AC9: The first page render already shows the counts, without waiting for the 60-second refresh
 - [ ] AC10: The new column resizes by drag and by keyboard and cannot go below the minimum width
-- [ ] AC11: Widths saved for the old 4-column board are ignored without an error, and the board falls back to the default widths
+- [x] AC11: Widths saved for the old 4-column board are ignored without an error, and the board falls back to the default widths
 
 ## Verification
 

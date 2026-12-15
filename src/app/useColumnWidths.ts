@@ -10,9 +10,10 @@ function clamp(width: number) {
   return Math.max(MIN_COLUMN_WIDTH, Math.round(width));
 }
 
-function readSaved(count: number): number[] | null {
+/** Saved widths, or null when they don't fit the current columns (e.g. saved for a board with a different column count). */
+export function parseSavedWidths(raw: string | null, count: number): number[] | null {
   try {
-    const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) ?? "null");
+    const saved = JSON.parse(raw ?? "null");
     if (
       Array.isArray(saved) &&
       saved.length === count &&
@@ -21,9 +22,18 @@ function readSaved(count: number): number[] | null {
       return saved.map(clamp);
     }
   } catch {
-    // Unreadable or blocked storage: fall back to the defaults.
+    // Malformed JSON: fall back to the defaults.
   }
   return null;
+}
+
+function readSaved(count: number): number[] | null {
+  try {
+    return parseSavedWidths(localStorage.getItem(STORAGE_KEY), count);
+  } catch {
+    // Blocked storage: fall back to the defaults.
+    return null;
+  }
 }
 
 /**

@@ -37,6 +37,10 @@
   color: var(--gw-ink-muted);
 }
 
+.count {
+  font-variant-numeric: tabular-nums;
+}
+
 .minor {
   --row-accent: var(--gw-status-minor);
   --row-bg: var(--gw-row-disrupted-bg);
