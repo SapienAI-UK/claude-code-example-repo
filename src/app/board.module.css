@@ -32,6 +32,45 @@
   outline: none;
 }
 
+.filterRow th {
+  padding-top: 0;
+  font-weight: normal;
+}
+
+.filterControl {
+  width: 100%;
+  min-width: 0;
+  font-size: var(--gw-text-sm);
+}
+
+.visuallyHidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.empty {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--gw-space-3);
+  padding: var(--gw-space-4);
+  background: var(--gw-surface);
+  border: 1px solid var(--gw-border);
+  border-radius: var(--gw-radius);
+  color: var(--gw-ink);
+}
+
+.empty p {
+  margin: 0;
+}
+
 /* Right padding keeps numbers clear of the header's resize handle. */
 .numeric {
   text-align: right;

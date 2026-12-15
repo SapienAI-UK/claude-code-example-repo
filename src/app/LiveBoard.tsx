@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import type { BoardRow } from "@/db/queries/incidents";
 import { categorise, isDisrupted } from "@/lib/tfl/severity";
+import { EMPTY_FILTERS, filterRows, optionsFor, type BoardFilters } from "./boardFilters";
 import { StatusBadge } from "./components/StatusBadge";
 import { MIN_COLUMN_WIDTH, useColumnWidths } from "./useColumnWidths";
 import styles from "./board.module.css";
@@ -63,9 +64,61 @@ function ResizeHandle({
   );
 }
 
+function TextFilter({
+  label,
+  value,
+  onChange,
+}: {
+  label: string;
+  value: string;
+  onChange: (value: string) => void;
+}) {
+  return (
+    <label>
+      <span className={styles.visuallyHidden}>{label}</span>
+      <input
+        type="search"
+        className={styles.filterControl}
+        value={value}
+        onChange={(e) => onChange(e.target.value)}
+      />
+    </label>
+  );
+}
+
+function SelectFilter({
+  label,
+  value,
+  options,
+  onChange,
+}: {
+  label: string;
+  value: string;
+  options: string[];
+  onChange: (value: string) => void;
+}) {
+  return (
+    <label>
+      <span className={styles.visuallyHidden}>{label}</span>
+      <select className={styles.filterControl} value={value} onChange={(e) => onChange(e.target.value)}>
+        <option value="">All</option>
+        {options.map((option) => (
+          <option key={option} value={option}>
+            {option}
+          </option>
+        ))}
+      </select>
+    </label>
+  );
+}
+
 export function LiveBoard({ initialLines }: { initialLines: BoardRow[] }) {
   const [lines, setLines] = useState(initialLines);
   const { widths, setWidth } = useColumnWidths(DEFAULT_WIDTHS);
+  const [filters, setFilters] = useState<BoardFilters>(EMPTY_FILTERS);
+  const setFilter = (key: keyof BoardFilters, value: string) =>
+    setFilters((current) => ({ ...current, [key]: value }));
+  const visible = filterRows(lines, filters);
 
   useEffect(() => {
     const id = setInterval(async () => {
@@ -109,9 +162,64 @@ export function LiveBoard({ initialLines }: { initialLines: BoardRow[] }) {
               </th>
             ))}
           </tr>
+          {/* Its own row, away from the resize handles, so using a filter can't start a drag. */}
+          <tr className={styles.filterRow}>
+            <th>
+              <TextFilter label="Filter by line" value={filters.line} onChange={(v) => setFilter("line", v)} />
+            </th>
+            <th>
+              <SelectFilter
+                label="Filter by mode"
+                value={filters.mode}
+                options={optionsFor(lines, "mode", filters.mode)}
+                onChange={(v) => setFilter("mode", v)}
+              />
+            </th>
+            <th>
+              <SelectFilter
+                label="Filter by status"
+                value={filters.status}
+                options={optionsFor(lines, "statusDescription", filters.status)}
+                onChange={(v) => setFilter("status", v)}
+              />
+            </th>
+            <th>
+              <TextFilter
+                label="Filter by details"
+                value={filters.details}
+                onChange={(v) => setFilter("details", v)}
+              />
+            </th>
+            <th>
+              <label>
+                <span className={styles.visuallyHidden}>Minimum incidents in the last 30 days</span>
+                <input
+                  type="number"
+                  min={0}
+                  step={1}
+                  inputMode="numeric"
+                  className={styles.filterControl}
+                  value={filters.minIncidents}
+                  onChange={(e) => setFilter("minIncidents", e.target.value)}
+                />
+              </label>
+            </th>
+          </tr>
         </thead>
         <tbody>
-          {lines.map((line) => {
+          {visible.length === 0 && (
+            <tr>
+              <td colSpan={COLUMNS.length}>
+                <div className={styles.empty}>
+                  <p role="status">No lines match these filters.</p>
+                  <button type="button" onClick={() => setFilters(EMPTY_FILTERS)}>
+                    Clear filters
+                  </button>
+                </div>
+              </td>
+            </tr>
+          )}
+          {visible.map((line) => {
             const category = categorise(line.statusSeverity);
             const disrupted = isDisrupted(line.statusSeverity);
             return (

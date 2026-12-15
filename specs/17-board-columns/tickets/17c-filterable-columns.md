@@ -26,15 +26,15 @@ Every board column can be filtered in the browser. The filters combine with AND 
 
 ## Acceptance criteria
 
-- [ ] AC1: Each column has a filter control in the header area, and clicking or typing in one doesn't change any column width.
-- [ ] AC2: The Line and Details text filters narrow the rows case-insensitively.
-- [ ] AC3: The Mode and Status dropdowns list only values present in the data, and filter correctly.
-- [ ] AC4: The Incidents (30d) minimum filter hides lines below the number entered.
-- [ ] AC5: Several active filters combine with AND.
-- [ ] AC6: When nothing matches, "No lines match these filters" appears with a Clear filters button that brings all rows back.
-- [ ] AC7: Active filters still apply after the 60-second refresh.
-- [ ] AC8: Reloading the page clears the filters and restores the saved column widths.
-- [ ] AC9: Every filter control has an accessible label.
+- [x] AC1: Each column has a filter control in the header area, and clicking or typing in one doesn't change any column width.
+- [x] AC2: The Line and Details text filters narrow the rows case-insensitively.
+- [x] AC3: The Mode and Status dropdowns list only values present in the data, and filter correctly.
+- [x] AC4: The Incidents (30d) minimum filter hides lines below the number entered.
+- [x] AC5: Several active filters combine with AND.
+- [x] AC6: When nothing matches, "No lines match these filters" appears with a Clear filters button that brings all rows back.
+- [x] AC7: Active filters still apply after the 60-second refresh.
+- [x] AC8: Reloading the page clears the filters and restores the saved column widths.
+- [x] AC9: Every filter control has an accessible label.
 
 ## Verification
 
