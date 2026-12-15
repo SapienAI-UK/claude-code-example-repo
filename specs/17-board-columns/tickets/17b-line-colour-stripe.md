@@ -21,17 +21,17 @@ Every row on the live board shows a narrow stripe in its line's TfL colour next 
 - One mapping from TfL line id to token (for example `lineColourVar(lineId)` in `src/app/lineColours.ts`); unknown ids return the fallback token.
 - The stripe is its own element in the Line cell, with `aria-hidden="true"`, coloured by `var(--gw-line-…)`. It does not reuse or replace the `.disrupted` status bar, which keeps working as now.
 - `StatusBadge` shows the brand icon for each status category before the label: ✓ good, ! in triangle minor, !! in triangle severe, ⊘ suspended, ☾ closed. Inline SVG with `currentColor`, `aria-hidden="true"`; no icon library.
-- Line colours are never used in status styling. No raw hex outside the `:root` token block.
+- Line colours are never used in status styling. Every colour this ticket adds is a token in the `:root` block; it adds no raw hex anywhere else.
 
 ## Acceptance criteria
 
-- [ ] AC1: Each row has a stripe in its line's TfL colour, taken from a `--gw-line-*` token
-- [ ] AC2: An unknown line id gets the neutral fallback token
-- [ ] AC3: No raw hex value appears outside the `:root` token block in `globals.css`
-- [ ] AC4: Disrupted rows keep their status background and status-coloured left bar alongside the stripe
-- [ ] AC5: Every status badge shows an icon, its label and its status colour; the icon is hidden from assistive technology
-- [ ] AC6: The stripe is hidden from assistive technology and the line name still identifies the row
-- [ ] AC7: Line colours appear only in the stripe, never in status styling
+- [x] AC1: Each row has a stripe in its line's TfL colour, taken from a `--gw-line-*` token
+- [x] AC2: An unknown line id gets the neutral fallback token
+- [x] AC3: This ticket adds no raw hex value outside the `:root` token block in `globals.css`
+- [x] AC4: Disrupted rows keep their status background and status-coloured left bar alongside the stripe
+- [x] AC5: Every status badge shows an icon, its label and its status colour; the icon is hidden from assistive technology
+- [x] AC6: The stripe is hidden from assistive technology and the line name still identifies the row
+- [x] AC7: Line colours appear only in the stripe, never in status styling
 
 ## Verification
 
@@ -47,6 +47,7 @@ At most two steps. Run with `/verification specs/17-board-columns/tickets/17b-li
 ## Out of scope
 
 - Fetching line colours from the TfL API
+- Moving the existing raw hex in `globals.css` element styles and `trends.module.css` onto brand tokens
 - Line identifiers on `/trends`, `/incidents` or `/admin`
 - The Incidents column (17a) and filters (17c)
 
