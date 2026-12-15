@@ -13,7 +13,7 @@
 .bar {
   height: 12px;
   min-width: 1px;
-  background: #999;
+  background: var(--gw-chart-bar);
 }
 
 .value {

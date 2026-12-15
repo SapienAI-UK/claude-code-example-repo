@@ -39,6 +39,7 @@
   --gw-status-suspended-ink: #ffffff;
   --gw-row-disrupted-bg: #fffaf0;
   --gw-row-severe-bg: #fdf0f1;
+  --gw-chart-bar: #999;
 }
 
 * {
