@@ -42,10 +42,25 @@ export function getIncidentCounts(now: Date = new Date(), db: Db = getDb()): Map
   return new Map(rows.map((r) => [r.lineId, Number(r.incidents)]));
 }
 
+// One poll interval. The count query takes ~750 ms on 90 days of demo data and
+// better-sqlite3 blocks the event loop, so run it once per poll, not once per request.
+const CACHE_MS = 2 * 60 * 1000;
+
+type CachedCounts = { key: string; computedAt: number; counts: Map<string, number> };
+const countCache = new WeakMap<Db, CachedCounts>();
+
 /** Latest status per line with its 30-day incident count, for the board and `/api/status`. */
 export function getBoardRows(now: Date = new Date(), db: Db = getDb()): BoardRow[] {
-  const counts = getIncidentCounts(now, db);
-  return getLatestStatuses(db).map((line) => ({
+  const latest = getLatestStatuses(db);
+  // A new poll or a demo/live switch changes the latest polledAt, so it invalidates the cache.
+  const key = latest[0]?.polledAt ?? "";
+  let cached = countCache.get(db);
+  if (!cached || cached.key !== key || now.getTime() - cached.computedAt > CACHE_MS) {
+    cached = { key, computedAt: now.getTime(), counts: getIncidentCounts(now, db) };
+    countCache.set(db, cached);
+  }
+  const counts = cached.counts;
+  return latest.map((line) => ({
     ...line,
     incidents30d: counts.get(line.lineId) ?? 0,
   }));

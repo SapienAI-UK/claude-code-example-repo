@@ -134,4 +134,17 @@ describe("getBoardRows", () => {
       ["victoria", 0],
     ]);
   });
+
+  it("reuses the counts until a new poll arrives", () => {
+    insertSnapshots(series("central", [GOOD, MINOR, GOOD], 2), db);
+    expect(getBoardRows(NOW, db)[0].incidents30d).toBe(1);
+
+    // An older disrupted snapshot leaves the latest poll unchanged, so the cached count stays.
+    insertSnapshots([snap("central", 20, MINOR)], db);
+    expect(getBoardRows(NOW, db)[0].incidents30d).toBe(1);
+
+    // A new poll moves the latest polledAt and recounts.
+    insertSnapshots([snap("central", 0, GOOD)], db);
+    expect(getBoardRows(NOW, db)[0].incidents30d).toBe(2);
+  });
 });
