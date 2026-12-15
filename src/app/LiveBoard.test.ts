@@ -64,9 +64,12 @@ describe("LiveBoard filters", () => {
 
   it("shows every row and no empty-state message before any filter is set", () => {
     const html = renderToStaticMarkup(
-      createElement(LiveBoard, { initialLines: [line("central", "Central", 10)] }),
+      createElement(LiveBoard, {
+        initialLines: [line("central", "Central", 10), line("victoria", "Victoria", 9)],
+      }),
     );
-    expect(rows([line("central", "Central", 10), line("victoria", "Victoria", 9)])).toHaveLength(2);
+    const bodyRows = html.split("<tbody>")[1].split("</tbody>")[0].split("</tr>").slice(0, -1);
+    expect(bodyRows).toHaveLength(2);
     expect(html).not.toContain("No lines match these filters");
   });
 });
