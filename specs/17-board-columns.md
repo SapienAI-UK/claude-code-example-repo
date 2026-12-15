@@ -62,7 +62,7 @@ Pointers only, not answers:
 - [ ] Active filters are still applied after the 60-second refresh
 - [ ] Every filter control has an accessible label
 - [ ] Each row has a stripe in the line's TfL colour; an unknown line gets the neutral fallback
-- [ ] Line colours come from `--gw-line-*` tokens; no raw hex appears outside the token block in `globals.css`
+- [ ] Line colours come only from `--gw-line-*` tokens defined in the token block in `globals.css`
 - [ ] Status still shows icon, label and colour, independent of the stripe
 - [ ] The Incidents (30d) column shows the episode count: a line disrupted for 5 consecutive snapshots counts 1; two separate disrupted runs count 2; snapshots older than 30 days are ignored; no snapshots gives 0
 - [ ] The incident count query has unit tests using an in-memory database (see `docs/database.md`) covering the cases above
