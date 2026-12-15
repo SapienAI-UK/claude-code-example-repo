@@ -26,11 +26,11 @@ The live board has an "Incidents (30d)" column showing how many distinct disrupt
 
 ## Acceptance criteria
 
-- [ ] AC1: The board shows an "Incidents (30d)" column with a number for every line, formatted with the `en-GB` locale
-- [ ] AC2: A line disrupted for 5 consecutive snapshots counts 1; two separate disrupted runs count 2
-- [ ] AC3: Snapshots older than 30 days are ignored, and a line with no snapshots in the window shows `0`
-- [ ] AC4: The count query has Vitest tests using an in-memory database covering AC2 and AC3
-- [ ] AC5: `/api/status` still returns 401 when signed out, and when signed in includes the count on every line
+- [x] AC1: The board shows an "Incidents (30d)" column with a number for every line, formatted with the `en-GB` locale
+- [x] AC2: A line disrupted for 5 consecutive snapshots counts 1; two separate disrupted runs count 2
+- [x] AC3: Snapshots older than 30 days are ignored, and a line with no snapshots in the window shows `0`
+- [x] AC4: The count query has Vitest tests using an in-memory database covering AC2 and AC3
+- [x] AC5: `/api/status` still returns 401 when signed out, and when signed in includes the count on every line
 - [ ] AC6: The count is still shown after the 60-second auto-refresh
 - [ ] AC7: The new column has a resize handle that works with the mouse and the keyboard, like the other columns
 
