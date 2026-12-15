@@ -1,44 +1,42 @@
-# 17b · TfL line colour stripe
+# 17b · Line colour stripe and status icon
 
 **Parent spec:** [specs/17-board-columns.md](../../17-board-columns.md) (C)
 **Split:** vertical slice
-**Depends on:** 17a. **Blocks:** 17c.
+**Depends on:** nothing. **Blocks:** nothing.
 
 ## Goal
 
-Every row on the live board carries a narrow stripe in its TfL line colour, set by `--gw-line-*` tokens and kept separate from status colouring.
+Each row on the live board shows a narrow stripe in the line's TfL colour next to the line name, and the status badge shows an icon, a label and a status colour, so the stripe is never mistaken for status.
 
 ## Context
 
 - Relevant code: `src/app/globals.css` (token block), `src/app/LiveBoard.tsx`, `src/app/board.module.css`, `src/app/components/StatusBadge.tsx`, `src/app/components/StatusBadge.module.css`
-- Conventions: load the `brand-guidelines` skill first (line colours in `references/tokens.md`, status icons in its status table, line identifier in `references/components.md`); `.claude/rules/web-ui.md`
-- 17a runs first because it also edits the board's table markup; this ticket does not use anything 17a builds.
+- Conventions: the `brand-guidelines` skill (load it before choosing colours), `.claude/rules/web-ui.md`, `src/lib/tfl/AGENTS.md` (`line_id` is the stable key)
 
 ## Requirements
 
-- One `--gw-line-<id>` token per line in the brand table, defined only in the `globals.css` token block, plus a neutral fallback token `--gw-line-unknown` with the `--gw-border` value.
-- One mapping from TfL line id to token, in one place. Lines not in the mapping get the fallback.
-- The stripe is an element inside the Line cell, before the line name, with `aria-hidden="true"`. It is not on the row's left edge: that place holds the disrupted rows' status accent bar, which stays as it is, together with the disrupted row background.
-- `StatusBadge` gains the brand's status icon for each category, hidden from assistive technology (the label already states the status). Status colours do not change. The badge has no icon today, so building it is part of this ticket.
+- Add `--gw-line-<id>` tokens for every line in the default modes (the 11 tube lines, DLR, Elizabeth line, and the Overground lines liberty, lioness, mildmay, suffragette, weaver and windrush), plus `--gw-line-neutral`, only in the `:root` token block of `globals.css`.
+- One mapping from TfL `line_id` to token; an id it doesn't know gets the neutral token.
+- The stripe is decorative (`aria-hidden="true"`). The line's colour reaches it through a CSS variable or class, never a hex value outside the token block.
+- The stripe is visually distinct from the existing disrupted-row bar (`.disrupted > td:first-child` box-shadow), and both stay visible together.
+- `StatusBadge` gets an icon per status category (today it has only a label and colour; the brand guidelines require an icon). The icon is decorative because the label carries the meaning; label and colour are unchanged.
 
 ## Acceptance criteria
 
-- [ ] AC1: Every row shows a stripe in that line's TfL colour next to the line name.
-- [ ] AC2: A line id not in the mapping gets the neutral fallback (covered by a Vitest test of the mapping).
-- [ ] AC3: Line colours come only from `--gw-line-*` tokens; no raw hex appears in `src/app` outside the token block in `globals.css`.
-- [ ] AC4: The stripe has `aria-hidden="true"` and the line name remains the cell's accessible text.
-- [ ] AC5: Disrupted rows still show their background and left-edge accent bar alongside the stripe.
-- [ ] AC6: The status badge shows an icon, a label and the status colour, none of which depend on the line colour.
-- [ ] AC7: Resizing still works on every column.
+- [ ] AC1: Each row shows a stripe in its line's `--gw-line-*` colour next to the line name
+- [ ] AC2: An unknown line id gets the neutral fallback token
+- [ ] AC3: Line colour hex values appear only in the token block in `globals.css` (none in CSS modules or TSX)
+- [ ] AC4: Every status badge shows an icon, a label and its status colour, independent of the stripe
+- [ ] AC5: The stripe is hidden from assistive technology
+- [ ] AC6: Disrupted rows still show their background and left-edge highlight alongside the stripe
+- [ ] AC7: Line colours are not used for any status styling
 
 ## Verification
 
-At most two steps. Run with `/verification specs/17-board-columns/tickets/17b-line-colour-stripe.md AC1 AC5 AC3`.
+At most two steps. Run with `/verification specs/17-board-columns/tickets/17b-line-colour-stripe.md AC1 AC4 AC3`.
 
-1. **AC1 + AC5** (Playwright): sign in as admin, load demo data from `/admin`, go to `/`, take a screenshot; expect a coloured stripe beside each line name (for example red on Central, if present), and disrupted rows still tinted with their left accent bar.
-2. **AC3** (command): `grep -rnE '#[0-9a-fA-F]{3,8}\b' src/app --include=*.css --include=*.tsx`; expect matches only in the token block at the top of `src/app/globals.css`.
-
-AC2 is checked by the mapping's Vitest test: demo data only uses lines from the configured modes, which are all mapped.
+1. **AC1 + AC4** (Playwright): sign in as viewer with demo data active, go to `/`; expect a coloured stripe in each Line cell whose computed colour matches `--gw-line-<id>` for that row, and a disrupted row (the demo always has some in its last hour) showing both its stripe and a badge with an icon and a label. Take a screenshot.
+2. **AC3** (command): `grep -rnE "#[0-9a-fA-F]{3,6}" src/app --include=*.module.css --include=*.tsx`; expect no line colour hex values. Also `npx vitest run src/app/lineColours.test.ts` (the mapping test); expect it to pass, including the AC2 fallback case.
 
 ## Definition of done
 
@@ -46,11 +44,11 @@ AC2 is checked by the mapping's Vitest test: demo data only uses lines from the 
 
 ## Out of scope
 
-- Stripes on `/trends`, `/incidents` or `/admin`
-- Fetching line colours from the TfL API
+- The Incidents (30d) column (17a)
 - Filters (17c)
+- Fetching line colours from the TfL API
 
 ## Try it
 
 > Implement specs/17-board-columns/tickets/17b-line-colour-stripe.md
-> /verification specs/17-board-columns/tickets/17b-line-colour-stripe.md AC1 AC5 AC3
+> /verification specs/17-board-columns/tickets/17b-line-colour-stripe.md AC1 AC4 AC3
