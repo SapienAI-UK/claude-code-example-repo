@@ -22,13 +22,13 @@ Each row on the live board has a decorative stripe in the line's TfL colour next
 
 ## Acceptance criteria
 
-- [ ] AC1: Every row shows a stripe in its line's TfL colour next to the line name
-- [ ] AC2: An unknown line id falls back to the neutral token (unit test, for example `src/lib/tfl/lineColours.test.ts`)
-- [ ] AC3: Line colour hex values appear only in the token block in `src/app/globals.css`
-- [ ] AC4: The stripe is hidden from assistive technology, and the line's accessible text is just its name
-- [ ] AC5: Every status badge shows a category icon, its label and its status colour, and the icon is `aria-hidden`
-- [ ] AC6: Disrupted rows keep their tinted background and left accent bar alongside the stripe
-- [ ] AC7: Line tokens aren't used for status styling, and status tokens aren't used for the stripe
+- [x] AC1: Every row shows a stripe in its line's TfL colour next to the line name
+- [x] AC2: An unknown line id falls back to the neutral token (unit test, for example `src/lib/tfl/lineColours.test.ts`)
+- [x] AC3: Line colour hex values appear only in the token block in `src/app/globals.css`
+- [x] AC4: The stripe is hidden from assistive technology, and the line's accessible text is just its name
+- [x] AC5: Every status badge shows a category icon, its label and its status colour, and the icon is `aria-hidden`
+- [x] AC6: Disrupted rows keep their tinted background and left accent bar alongside the stripe
+- [x] AC7: Line tokens aren't used for status styling, and status tokens aren't used for the stripe
 
 ## Verification
 

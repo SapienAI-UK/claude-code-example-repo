@@ -4,6 +4,7 @@
   --gw-surface: #ffffff;
   --gw-border: #d9d4c7;
   --gw-radius: 6px;
+  --gw-space-1: 4px;
   --gw-space-2: 8px;
   --gw-space-3: 12px;
   --gw-space-4: 16px;
@@ -40,6 +41,27 @@
   --gw-row-disrupted-bg: #fffaf0;
   --gw-row-severe-bg: #fdf0f1;
   --gw-chart-bar: #999;
+  /* TfL line colours: identify a line only, never signal status */
+  --gw-line-bakerloo: #b36305;
+  --gw-line-central: #e32017;
+  --gw-line-circle: #ffd300;
+  --gw-line-district: #00782a;
+  --gw-line-hammersmith-city: #f3a9bb;
+  --gw-line-jubilee: #a0a5a9;
+  --gw-line-metropolitan: #9b0056;
+  --gw-line-northern: #000000;
+  --gw-line-piccadilly: #003688;
+  --gw-line-victoria: #0098d4;
+  --gw-line-waterloo-city: #95cdba;
+  --gw-line-dlr: #00a4a7;
+  --gw-line-elizabeth: #6950a1;
+  --gw-line-liberty: #61686b;
+  --gw-line-lioness: #ffa600;
+  --gw-line-mildmay: #006fe6;
+  --gw-line-suffragette: #18a95d;
+  --gw-line-weaver: #9b0058;
+  --gw-line-windrush: #dc241f;
+  --gw-line-unknown: var(--gw-border);
 }
 
 * {

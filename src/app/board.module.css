@@ -32,6 +32,19 @@
   outline: none;
 }
 
+/* The stripe sits beside the name, not on the row edge: disrupted rows use that edge for their accent bar. */
+.lineIdentifier {
+  display: flex;
+  align-items: stretch;
+  gap: var(--gw-space-2);
+}
+
+.lineStripe {
+  flex: none;
+  width: 4px;
+  border-radius: 2px;
+}
+
 .reason {
   font-size: 0.9rem;
   color: var(--gw-ink-muted);

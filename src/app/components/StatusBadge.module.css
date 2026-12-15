@@ -1,9 +1,15 @@
 .badge {
-  display: inline-block;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--gw-space-1);
   padding: 2px 8px;
   border: 1px solid;
   border-radius: 4px;
   white-space: nowrap;
+}
+
+.icon {
+  flex: none;
 }
 
 .good {
