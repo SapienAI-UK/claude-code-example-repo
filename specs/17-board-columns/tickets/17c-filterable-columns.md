@@ -27,16 +27,16 @@ Every column on the live board can be filtered client-side; filters combine with
 
 ## Acceptance criteria
 
-- [ ] AC1: Clicking or typing in any filter control does not change any column width (the handles' `aria-valuenow` is unchanged)
-- [ ] AC2: The Line and Details text filters narrow the rows case-insensitively
-- [ ] AC3: The Mode and Status dropdowns list only values present in the data and filter correctly
-- [ ] AC4: The Incidents (30d) minimum hides lines below the number entered
-- [ ] AC5: Multiple filters combine with AND
-- [ ] AC6: When nothing matches, "No lines match these filters" appears and "Clear filters" brings every row back
-- [ ] AC7: Every filter control has an accessible label
-- [ ] AC8: Active filters are still applied after the 60-second refresh
-- [ ] AC9: Reloading the page clears the filters and keeps the saved column widths
-- [ ] AC10: Filtered rows keep their line stripe, status badge and disrupted-row styling
+- [x] AC1: Clicking or typing in any filter control does not change any column width (the handles' `aria-valuenow` is unchanged)
+- [x] AC2: The Line and Details text filters narrow the rows case-insensitively
+- [x] AC3: The Mode and Status dropdowns list only values present in the data and filter correctly
+- [x] AC4: The Incidents (30d) minimum hides lines below the number entered
+- [x] AC5: Multiple filters combine with AND
+- [x] AC6: When nothing matches, "No lines match these filters" appears and "Clear filters" brings every row back
+- [x] AC7: Every filter control has an accessible label
+- [x] AC8: Active filters are still applied after the 60-second refresh
+- [x] AC9: Reloading the page clears the filters and keeps the saved column widths
+- [x] AC10: Filtered rows keep their line stripe, status badge and disrupted-row styling
 
 ## Verification
 
