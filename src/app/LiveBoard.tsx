@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import type { BoardLine } from "@/db/queries/incidentCounts";
 import { categorise, isDisrupted } from "@/lib/tfl/severity";
 import { StatusBadge } from "./components/StatusBadge";
+import { lineColourVar } from "./lineColours";
 import { MIN_COLUMN_WIDTH, useColumnWidths } from "./useColumnWidths";
 import styles from "./board.module.css";
 
@@ -111,7 +112,16 @@ export function LiveBoard({ initialLines }: { initialLines: BoardLine[] }) {
                 key={line.lineId}
                 className={disrupted ? `${styles.disrupted} ${styles[category]}` : undefined}
               >
-                <td className={styles.lineName}>{line.lineName}</td>
+                <td className={styles.lineName}>
+                  <span className={styles.lineIdent}>
+                    <span
+                      aria-hidden="true"
+                      className={styles.lineStripe}
+                      style={{ backgroundColor: lineColourVar(line.lineId) }}
+                    />
+                    {line.lineName}
+                  </span>
+                </td>
                 <td className="muted">{line.mode}</td>
                 <td>
                   <StatusBadge severity={line.statusSeverity} label={line.statusDescription} />

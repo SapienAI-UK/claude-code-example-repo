@@ -66,6 +66,22 @@
   box-shadow: inset 4px 0 0 var(--row-accent);
 }
 
+.lineIdent {
+  display: flex;
+  align-items: stretch;
+  gap: var(--gw-space-2);
+}
+
+/*
+ * Line colour stripe: set in from the cell edge by the cell padding and shorter
+ * than the row, so it never merges with the disrupted row's full-height edge bar.
+ */
+.lineStripe {
+  flex: none;
+  width: 4px;
+  border-radius: 2px;
+}
+
 .disrupted .lineName {
   font-weight: 600;
 }

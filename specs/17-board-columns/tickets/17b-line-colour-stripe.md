@@ -23,13 +23,13 @@ Each row on the live board shows a narrow stripe in the line's TfL colour next t
 
 ## Acceptance criteria
 
-- [ ] AC1: Each row shows a stripe in its line's `--gw-line-*` colour next to the line name
-- [ ] AC2: An unknown line id gets the neutral fallback token
-- [ ] AC3: Line colour hex values appear only in the token block in `globals.css` (none in CSS modules or TSX)
-- [ ] AC4: Every status badge shows an icon, a label and its status colour, independent of the stripe
+- [x] AC1: Each row shows a stripe in its line's `--gw-line-*` colour next to the line name
+- [x] AC2: An unknown line id gets the neutral fallback token
+- [x] AC3: Line colour hex values appear only in the token block in `globals.css` (none in CSS modules or TSX)
+- [x] AC4: Every status badge shows an icon, a label and its status colour, independent of the stripe
 - [ ] AC5: The stripe is hidden from assistive technology
 - [ ] AC6: Disrupted rows still show their background and left-edge highlight alongside the stripe
-- [ ] AC7: Line colours are not used for any status styling
+- [x] AC7: Line colours are not used for any status styling
 
 ## Verification
 
