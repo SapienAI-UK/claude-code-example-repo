@@ -33,7 +33,7 @@ The live board has an "Incidents (30d)" column showing each line's count of disr
 - [x] AC7: Unit tests using an in-memory database (`src/db/queries/incidents.test.ts`) cover AC2–AC6 and the cache: a repeat call with no new snapshot reuses the counts without re-running the count query, and a new snapshot or a data-source switch gives fresh counts
 - [x] AC8: `/api/status` still returns 401 when signed out, and each line in its response includes `incidents30d`
 - [x] AC9: The first page render already shows the counts, without waiting for the 60-second refresh
-- [ ] AC10: The new column resizes by drag and by keyboard and cannot go below the minimum width
+- [x] AC10: The new column resizes by drag and by keyboard and cannot go below the minimum width
 - [x] AC11: Widths saved for the old 4-column board are ignored without an error, and the board falls back to the default widths
 
 ## Verification

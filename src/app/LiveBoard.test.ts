@@ -6,15 +6,17 @@ import { LiveBoard } from "./LiveBoard";
 
 function row(lineId: string, lineName: string, statusSeverity = 10): BoardRow {
   return {
+    id: 1,
     lineId,
     lineName,
     mode: "tube",
     statusSeverity,
     statusDescription: statusSeverity === 10 ? "Good Service" : "Severe Delays",
     reason: null,
+    isSynthetic: false,
     polledAt: "2026-12-15T10:00:00.000Z",
     incidents30d: 0,
-  } as unknown as BoardRow;
+  };
 }
 
 function lineCells(html: string): string[] {
