@@ -33,18 +33,18 @@ The live board has an "Incidents (30d)" column showing how many separate disrupt
 
 ## Acceptance criteria
 
-- [ ] AC1: The board shows an "Incidents (30d)" column header with a resize handle, and every row has a whole-number count formatted in `en-GB`.
-- [ ] AC2: The `lines` array from `/api/status` gives each line an `incidents30d` number, and it matches the value shown on the board.
-- [ ] AC3: `/api/status` still returns 401 when signed out, because `requireRole("viewer")` is unchanged.
-- [ ] AC4: Episode counting is correct:
+- [x] AC1: The board shows an "Incidents (30d)" column header with a resize handle, and every row has a whole-number count formatted in `en-GB`.
+- [x] AC2: The `lines` array from `/api/status` gives each line an `incidents30d` number, and it matches the value shown on the board.
+- [x] AC3: `/api/status` still returns 401 when signed out, because `requireRole("viewer")` is unchanged.
+- [x] AC4: Episode counting is correct:
   - 5 consecutive disrupted snapshots count 1;
   - two disrupted runs separated by a good-service snapshot count 2;
   - snapshots older than 30 days are ignored;
   - a line with no snapshots in the window counts 0.
-- [ ] AC5: An episode already running at the window's start counts as 1.
-- [ ] AC6: The count ignores rows from the other data source: synthetic rows in live mode, and real rows in demo mode.
-- [ ] AC7: The query has Vitest tests using an in-memory database that cover AC4 to AC6.
-- [ ] AC8: The new column is right-aligned with tabular figures, and its header follows the existing table style.
+- [x] AC5: An episode already running at the window's start counts as 1.
+- [x] AC6: The count ignores rows from the other data source: synthetic rows in live mode, and real rows in demo mode.
+- [x] AC7: The query has Vitest tests using an in-memory database that cover AC4 to AC6.
+- [x] AC8: The new column is right-aligned with tabular figures, and its header follows the existing table style.
 
 ## Verification
 

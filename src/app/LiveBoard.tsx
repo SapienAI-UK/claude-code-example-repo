@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import type { Snapshot } from "@/db/schema";
+import type { BoardRow } from "@/db/queries/incidents";
 import { categorise, isDisrupted } from "@/lib/tfl/severity";
 import { StatusBadge } from "./components/StatusBadge";
 import { MIN_COLUMN_WIDTH, useColumnWidths } from "./useColumnWidths";
@@ -11,8 +11,11 @@ const REFRESH_MS = 60 * 1000;
 const KEY_STEP = 10;
 const MAX_COLUMN_WIDTH = 800;
 
-const COLUMNS = ["Line", "Mode", "Status", "Details"];
-const DEFAULT_WIDTHS = [160, 140, 180, 400];
+const COLUMNS = ["Line", "Mode", "Status", "Details", "Incidents (30d)"];
+const DEFAULT_WIDTHS = [160, 140, 180, 400, 140];
+const NUMERIC_COLUMNS = new Set(["Incidents (30d)"]);
+
+const countFormat = new Intl.NumberFormat("en-GB", { maximumFractionDigits: 0 });
 
 function ResizeHandle({
   label,
@@ -60,7 +63,7 @@ function ResizeHandle({
   );
 }
 
-export function LiveBoard({ initialLines }: { initialLines: Snapshot[] }) {
+export function LiveBoard({ initialLines }: { initialLines: BoardRow[] }) {
   const [lines, setLines] = useState(initialLines);
   const { widths, setWidth } = useColumnWidths(DEFAULT_WIDTHS);
 
@@ -95,7 +98,12 @@ export function LiveBoard({ initialLines }: { initialLines: Snapshot[] }) {
         <thead>
           <tr>
             {COLUMNS.map((name, i) => (
-              <th key={name} className={styles.headerCell}>
+              <th
+                key={name}
+                className={
+                  NUMERIC_COLUMNS.has(name) ? `${styles.headerCell} ${styles.numeric}` : styles.headerCell
+                }
+              >
                 {name}
                 <ResizeHandle label={name} width={widths[i]} onResize={(w) => setWidth(i, w)} />
               </th>
@@ -117,6 +125,7 @@ export function LiveBoard({ initialLines }: { initialLines: Snapshot[] }) {
                   <StatusBadge severity={line.statusSeverity} label={line.statusDescription} />
                 </td>
                 <td className={styles.reason}>{line.reason ?? "-"}</td>
+                <td className={styles.numeric}>{countFormat.format(line.incidents30d ?? 0)}</td>
               </tr>
             );
           })}

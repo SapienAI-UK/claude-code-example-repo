@@ -32,6 +32,13 @@
   outline: none;
 }
 
+/* Right padding keeps numbers clear of the header's resize handle. */
+.numeric {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  padding-right: 16px;
+}
+
 .reason {
   font-size: 0.9rem;
   color: var(--gw-ink-muted);
